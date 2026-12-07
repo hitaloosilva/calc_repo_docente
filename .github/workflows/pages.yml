@@ -26,6 +26,10 @@ jobs:
       - name: Configurar Pages
         id: pages
         uses: actions/configure-pages@v5
+        with:
+          # Habilita o Pages automaticamente caso ainda não esteja configurado
+          # (evita o erro "Get Pages site failed / Not Found").
+          enablement: true
 
       - name: Instalar Hugo
         uses: peaceiris/actions-hugo@v3
@@ -33,8 +37,23 @@ jobs:
           hugo-version: "0.154.5"
           extended: true
 
+      - name: Definir baseURL
+        id: base
+        run: |
+          set -euo pipefail
+          BASE="${{ steps.pages.outputs.base_url }}"
+          if [ -z "$BASE" ]; then
+            if [ -n "${{ vars.SITE_URL }}" ]; then
+              BASE="${{ vars.SITE_URL }}"
+            else
+              BASE="https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}"
+            fi
+            echo "::warning::configure-pages não retornou base_url; usando $BASE"
+          fi
+          echo "base=${BASE%/}/" >> "$GITHUB_OUTPUT"
+
       - name: Build
-        run: hugo --minify --gc --baseURL "${{ steps.pages.outputs.base_url }}/"
+        run: hugo --minify --gc --baseURL "${{ steps.base.outputs.base }}"
 
       - name: Upload do artefato
         uses: actions/upload-pages-artifact@v3
