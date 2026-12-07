@@ -63,6 +63,15 @@ python3 scripts/gerar-tabela.py   # reescreve data/salarios.yaml e valida
 
 Especialização e graduação são **estimativas** (marcadas na interface).
 
+### Tabelas por vigência
+
+O cálculo usa, por padrão, a tabela de abril/2026 em toda a carreira (valores
+constantes dessa data). Para usar a tabela vigente em cada mês, preencha
+`VIGENCIAS_ANTERIORES` em `scripts/gerar-tabela.py` — por reajuste (`"fator"`) ou
+com os valores explícitos — e rode `python3 scripts/gerar-tabela.py`. A tabela
+atual é anexada automaticamente no fim da linha do tempo. Nenhum percentual de
+reajuste é presumido pelo projeto.
+
 ## Portal da Transparência
 
 A API (`api.portaldatransparencia.gov.br`) exige um **token pessoal** e não é

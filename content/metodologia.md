@@ -25,7 +25,7 @@ Cada mês em que os dois calendários apontam níveis diferentes gera uma difere
 3. **12 meses de atraso por degrau.** Exatamente o tempo que já havia sido cumprido e foi desconsiderado.
 4. **Trajetória regular.** Assume-se que as progressões aconteceram (e acontecerão) nos prazos, sem interrupções, afastamentos ou mudanças de regime.
 5. **Valores brutos.** Sem descontos de previdência, imposto de renda ou sindicato.
-6. **Sem reajustes futuros.** A tabela é a de referência de abril/2026, aplicada a toda a carreira. Reajustes futuros aumentariam a perda em reais.
+6. **Sem reajustes futuros.** A tabela é a de referência de abril/2026, aplicada a toda a carreira — logo, valores constantes dessa data (ver *Tabelas ao longo do tempo*). Reajustes futuros aumentariam a perda em reais.
 7. **Topo da carreira conforme a titulação.** Doutorado vai até Titular; mestrado vai até C4; especialização e graduação param no B4.
 
 ## De onde vêm os valores
@@ -50,6 +50,20 @@ A partir dessa tabela, os demais cruzamentos foram reconstruídos **proporcional
 - **Mestrado, dedicação exclusiva:** R$ 87.016,27
 
 Os valores de **especialização** e **graduação** não aparecem no material da campanha e são **estimativas** (marcadas como tal no resultado), calculadas pela mesma proporção — por isso a carreira dessas titulações termina no B4.
+
+## Tabelas ao longo do tempo (vigências)
+
+A perda do reposicionamento se espalha por mais de uma década de carreira, e as tabelas salariais mudam a cada reajuste. Somar tudo pela tabela de abril/2026 — como esta versão faz — produz o total **em valores de abril/2026**: é uma conta coerente (tudo na mesma moeda), mas não é o valor nominal recebido em cada ano.
+
+A calculadora já está preparada para usar a **tabela vigente em cada mês**. Para ligar isso:
+
+1. em `scripts/gerar-tabela.py`, preencha `VIGENCIAS_ANTERIORES` com as vigências — por percentual de reajuste (`"fator": 0.62`) ou com os valores explícitos de todos os níveis;
+2. rode `python3 scripts/gerar-tabela.py`;
+3. a tabela atual (abril/2026) é anexada automaticamente no fim da linha do tempo.
+
+Com mais de uma vigência, cada mês da simulação passa a usar a tabela em vigor naquele mês e o resultado avisa isso explicitamente. A perda acumulada, então, reflete os valores nominais de cada período.
+
+Enquanto houver só a tabela de abril/2026, o resultado declara que os valores são **constantes** — sem reajustes, portanto em valores dessa data. Nenhuma tabela histórica é estimada: prefiro declarar a base do que preencher anos com percentual inventado.
 
 ## Portal da Transparência
 

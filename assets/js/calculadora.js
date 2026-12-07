@@ -34,6 +34,52 @@
     };
   }
 
+  /* ---------------------------------------------------------------------------
+     Tabelas por vigência.
+     Se data/salarios.yaml trouxer `historico` (lista de {vigencia, valores}),
+     a simulação usa, para CADA MÊS, a tabela em vigor naquele mês. Sem
+     histórico, usa-se a tabela atual em todos os meses (valores constantes).
+     ------------------------------------------------------------------------- */
+  var HISTORICO = (Array.isArray(D.historico) ? D.historico : [])
+    .filter(function (h) { return h && h.vigencia && h.valores; })
+    .sort(function (a, b) { return a.vigencia < b.vigencia ? -1 : (a.vigencia > b.vigencia ? 1 : 0); });
+
+  function chaveMes(d) {
+    var m = d.getMonth() + 1;
+    return d.getFullYear() + '-' + (m < 10 ? '0' : '') + m;
+  }
+
+  /* chave AAA-MM do mês atual deslocado em N meses (negativo = passado) */
+  function chaveDeslocada(meses) {
+    var d = new Date();
+    d.setDate(1);
+    d.setMonth(d.getMonth() + meses);
+    return chaveMes(d);
+  }
+
+  /* aceita "10/2026", "2026-10" ou vazio (mês atual) */
+  function chaveDeReferencia(ref) {
+    if (!ref) return chaveDeslocada(0);
+    var s = String(ref).trim();
+    var br = s.match(/^(\d{1,2})\/(\d{4})$/);
+    if (br) return br[2] + '-' + (Number(br[1]) < 10 ? '0' : '') + Number(br[1]);
+    var iso = s.match(/^(\d{4})-(\d{1,2})$/);
+    if (iso) return iso[1] + '-' + (Number(iso[2]) < 10 ? '0' : '') + Number(iso[2]);
+    return chaveDeslocada(0);
+  }
+
+  function valoresNaData(tit, reg, chave) {
+    var atual = serie(tit, reg).valores;
+    if (!HISTORICO.length) return atual;
+    var escolhida = null;
+    for (var i = 0; i < HISTORICO.length; i++) {
+      if (HISTORICO[i].vigencia <= chave) escolhida = HISTORICO[i];
+    }
+    if (!escolhida) escolhida = HISTORICO[0];
+    var v = escolhida.valores[tit] && escolhida.valores[tit][reg];
+    return (Array.isArray(v) && v.length === atual.length) ? v : atual;
+  }
+
   function mesesDesdeAno(ano) {
     var h = new Date();
     var m = (h.getFullYear() - ano) * 12 + h.getMonth();
@@ -44,8 +90,7 @@
      em que o tempo já cumprido teria sido contado. */
   function simular(perfil) {
     var s = serie(perfil.titulacao, perfil.regime);
-    var v = s.valores;
-    var top = v.length - 1;
+    var top = s.valores.length - 1;
     var maxM = MESES * top + ATRASO;
 
     /* O nível informado (pelo Portal ou à mão) manda no degrau atual, mas
@@ -59,29 +104,38 @@
     }
     meses = Math.min(meses, maxM);
 
+    var vHoje = valoresNaData(perfil.titulacao, perfil.regime, chaveDeslocada(0));
     var nivelAtual = Math.min(Math.floor(meses / MESES), top);
     var nivelDevido = Math.min(Math.floor((meses + ATRASO) / MESES), top);
 
     var passado = 0, futuro = 0;
+    var somaPor = [], mesesPor = [];
+    for (var i = 0; i < top; i++) { somaPor.push(0); mesesPor.push(0); }
+
     for (var m = 0; m < maxM; m++) {
       var eu = Math.min(Math.floor(m / MESES), top);
       var ref = Math.min(Math.floor((m + ATRASO) / MESES), top);
-      var d = v[ref] - v[eu];
+      if (ref === eu) continue;
+      var vMes = valoresNaData(perfil.titulacao, perfil.regime, chaveDeslocada(m - meses));
+      var d = vMes[ref] - vMes[eu];
+      somaPor[eu] += d;
+      mesesPor[eu] += 1;
       if (m < meses) passado += d; else futuro += d;
     }
 
     var linhas = [];
-    for (var i = 0; i < top; i++) {
-      var dif = v[i + 1] - v[i];
+    for (var j = 0; j < top; j++) {
+      var vIni = valoresNaData(perfil.titulacao, perfil.regime, chaveDeslocada(j * MESES - meses));
+      var dif = mesesPor[j] ? somaPor[j] / mesesPor[j] : (vHoje[j + 1] - vHoje[j]);
       linhas.push({
-        de: s.niveis[i],
-        para: s.niveis[i + 1],
-        ifpe: v[i],
-        ref: v[i + 1],
+        de: s.niveis[j],
+        para: s.niveis[j + 1],
+        ifpe: vIni[j],
+        ref: vIni[j + 1],
         dif: dif,
         ano: dif * F,
-        salto: (s.niveis[i] === 'B4' || s.niveis[i] === 'C4'),
-        status: i < nivelAtual ? 'passado' : (i === nivelAtual ? 'corrente' : 'futuro')
+        salto: (s.niveis[j] === 'B4' || s.niveis[j] === 'C4'),
+        status: j < nivelAtual ? 'passado' : (j === nivelAtual ? 'corrente' : 'futuro')
       });
     }
 
@@ -95,15 +149,16 @@
       nivelDevido: s.niveis[nivelDevido],
       idxAtual: nivelAtual,
       idxDevido: nivelDevido,
-      salarioAtual: v[nivelAtual],
-      salarioDevido: v[nivelDevido],
-      difAgora: v[nivelDevido] - v[nivelAtual],
+      salarioAtual: vHoje[nivelAtual],
+      salarioDevido: vHoje[nivelDevido],
+      difAgora: vHoje[nivelDevido] - vHoje[nivelAtual],
       passado: passado * k,
       futuro: futuro * k,
       total: (passado + futuro) * k,
       linhas: linhas,
       anos: Math.floor(meses / 12),
-      mesesResto: meses % 12
+      mesesResto: meses % 12,
+      usaHistorico: HISTORICO.length > 1
     };
   }
 
@@ -249,7 +304,9 @@
       '</div>' +
 
       '<div class="resultado__pe">' +
-        '<p>Valores brutos, tabela de referência de abril/2026, sem descontos legais nem reajustes futuros. ' +
+        '<p>' + (s.usaHistorico
+          ? 'Cada mês usa a tabela salarial vigente naquele mês; valores brutos, sem descontos legais. '
+          : 'Valores brutos e constantes, tabela de referência de abril/2026 — sem reajustes, portanto em valores dessa data. ') +
         'A projeção assume que as progressões seguem a cada 24 meses. ' +
         '<a href="' + (document.body.dataset.metodologia || '/metodologia/') + '">Metodologia</a>.</p>' +
         '<a class="btn btn--ouro btn--sm" href="' + link + '" target="_blank" rel="noopener">Compartilhar no WhatsApp</a>' +
@@ -279,15 +336,19 @@
       render();
       saida.scrollIntoView({ behavior: 'smooth', block: 'start' });
     },
-    /* comparar remuneração do Portal com a tabela e sugerir titulação/regime */
-    inferir: function (valor, regimePreferido) {
+    /* comparar remuneração do Portal com a tabela vigente no mês de referência
+       e sugerir titulação/regime/nível */
+    inferir: function (valor, regimePreferido, mesReferencia) {
+      var chave = chaveDeReferencia(mesReferencia);
       var melhor = null;
       Object.keys(D.titulacoes).forEach(function (tit) {
         var regs = regimePreferido ? [regimePreferido] : ['de', 'h40'];
         regs.forEach(function (reg) {
-          D.titulacoes[tit].valores[reg].forEach(function (v, i) {
+          valoresNaData(tit, reg, chave).forEach(function (v, i) {
             var erro = Math.abs(v - valor) / valor;
-            if (!melhor || erro < melhor.erro) melhor = { titulacao: tit, regime: reg, indice: i, erro: erro };
+            if (!melhor || erro < melhor.erro) {
+              melhor = { titulacao: tit, regime: reg, indice: i, erro: erro, vigencia: chave };
+            }
           });
         });
       });

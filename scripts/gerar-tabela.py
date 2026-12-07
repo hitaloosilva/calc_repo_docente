@@ -69,6 +69,16 @@ MATRIZ = {
     ("graduacao", "h40"): escalar(DOUTORADO_DE, FATOR_40H * FATOR_GRADUACAO, 4),
 }
 
+# Vigências anteriores à tabela atual. Cada item:
+#   {"vigencia": "2013-01", "rotulo": "janeiro/2013", "lei": "Lei 12.772/2012",
+#    "fator": 0.62}                                    # multiplica a tabela atual
+#   {"vigencia": "2020-01", "valores": {...}}          # ou valores explícitos
+# A tabela atual (abril/2026) é sempre anexada no fim, então o histórico cobre
+# toda a carreira. Com a lista vazia, o resultado é o mesmo de antes.
+VIGENCIAS_ANTERIORES = []
+
+VIGENCIA_ATUAL = {"vigencia": "2026-04", "rotulo": "abril/2026", "lei": "Lei 15.141/2025"}
+
 ROTULOS = {
     "doutorado": "Doutorado",
     "mestrado": "Mestrado",
@@ -89,6 +99,36 @@ CABECALHO = """# Tabela de referência — remuneração bruta mensal (abril/202
 
 def lista(valores):
     return ", ".join(f"{v:.2f}" for v in valores)
+
+
+def montar_historico():
+    """Vigências anteriores (na ordem dada) + a tabela atual no fim."""
+    historico = []
+
+    for item in VIGENCIAS_ANTERIORES:
+        if "valores" in item:
+            valores = item["valores"]
+        else:
+            fator = item.get("fator", 1.0)
+            valores = {
+                tit: {reg: escalar(MATRIZ[(tit, reg)], fator, len(MATRIZ[(tit, reg)]))
+                      for reg in ("de", "h40")}
+                for tit in ROTULOS
+            }
+        historico.append({
+            "vigencia": item["vigencia"],
+            "rotulo": item.get("rotulo", item["vigencia"]),
+            "lei": item.get("lei", ""),
+            "valores": valores,
+        })
+
+    historico.append({
+        "vigencia": VIGENCIA_ATUAL["vigencia"],
+        "rotulo": VIGENCIA_ATUAL["rotulo"],
+        "lei": VIGENCIA_ATUAL["lei"],
+        "valores": {tit: {reg: MATRIZ[(tit, reg)] for reg in ("de", "h40")} for tit in ROTULOS},
+    })
+    return sorted(historico, key=lambda h: h["vigencia"])
 
 
 def gerar():
@@ -117,6 +157,22 @@ def gerar():
         for reg in ("de", "h40"):
             partes.append(f"    {reg}: {perda_total(MATRIZ[(tit, reg)]):.2f}\n")
 
+    partes.append("""
+# Linha do tempo das tabelas salariais (gerada). Termina sempre na tabela atual,
+# que vale a partir da vigência indicada. A calculadora usa, em cada mês da
+# simulação, a tabela vigente naquele mês.
+historico:
+""")
+    for item in montar_historico():
+        partes.append(f"  - vigencia: \"{item['vigencia']}\"\n")
+        partes.append(f"    rotulo: \"{item['rotulo']}\"\n")
+        partes.append(f"    lei: \"{item['lei']}\"\n")
+        partes.append("    valores:\n")
+        for tit in ROTULOS:
+            partes.append(
+                f"      {tit}: {{ de: [{lista(item['valores'][tit]['de'])}], "
+                f"h40: [{lista(item['valores'][tit]['h40'])}] }}\n"
+            )
     texto = "".join(partes)
     DESTINO.parent.mkdir(parents=True, exist_ok=True)
     DESTINO.write_text(texto, encoding="utf-8")

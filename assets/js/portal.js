@@ -141,7 +141,7 @@
     }
     if (!reg) return;
 
-    var sug = window.Calculadora.inferir(reg.remuneracao, reg.regime || null);
+    var sug = window.Calculadora.inferir(reg.remuneracao, reg.regime || null, reg.mesReferencia || null);
     var confiavel = sug && sug.erro <= 0.06;
 
     if (confiavel) {
