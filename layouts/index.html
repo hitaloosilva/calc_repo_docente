@@ -1,0 +1,319 @@
+{{ define "main" }}
+{{ $D := .Site.Data.salarios }}
+{{ $tot := $D.totais }}
+
+<section class="hero">
+  <div class="wrap hero__int">
+    <p class="eyebrow eyebrow--ouro">Reposicionamento docente · {{ .Site.Params.conselho }}</p>
+    <h1 class="hero__titulo">O IFPE zerou<br>um tempo que<br><em>já era seu.</em></h1>
+    <p class="hero__lead">Quem teve a <strong>aceleração da promoção</strong> antes de 2025 e já havia cumprido metade do tempo para a próxima progressão perde <mark>12 meses de carreira</mark>. Esse atraso não se recupera sozinho: ele acompanha o servidor até o fim da carreira.</p>
+    <div class="hero__acoes">
+      <a class="btn btn--ouro" href="#calculadora">Calcular minha perda <span aria-hidden="true">→</span></a>
+      <a class="btn btn--fantasma" href="#entenda">Entenda em 2 minutos</a>
+    </div>
+    <dl class="hero__meta">
+      <div><dt>16</dt><dd>candidaturas</dd></div>
+      <div><dt>12</dt><dd>campi</dd></div>
+      <div><dt>R$ {{ lang.FormatNumber 1 (div (index $tot.doutorado.de) 1000) }} mil</dt><dd>de perda por docente, na carreira completa</dd></div>
+    </dl>
+  </div>
+</section>
+
+<section class="sec" id="entenda">
+  <div class="wrap">
+    <p class="eyebrow">01 · O que aconteceu</p>
+    <h2 class="h2">Primeiro, como você sobe na carreira</h2>
+    <p class="lead">Na carreira EBTT o docente sobe <strong>um degrau a cada 24 meses</strong>. Cada degrau é um salário maior — e as trocas de classe (B para C, C para Titular) são os saltos maiores.</p>
+
+    <figure class="escada" role="img" aria-label="Escada da carreira EBTT: entrada em A, depois B1 a B4, C1 a C4 e Titular">
+      <ol class="escada__barras">
+        {{ $alturas := slice 26 34 41 48 55 70 78 86 94 100 }}
+        {{ $rotulos := slice "A" "B1" "B2" "B3" "B4" "C1" "C2" "C3" "C4" "Titular" }}
+        {{ range $i, $r := $rotulos }}
+          {{ $classe := "escada__bar" }}
+          {{ if eq $i 0 }}{{ $classe = "escada__bar escada__bar--entrada" }}{{ end }}
+          {{ if and (ge $i 1) (le $i 4) }}{{ $classe = "escada__bar escada__bar--b" }}{{ end }}
+          {{ if and (ge $i 5) (le $i 8) }}{{ $classe = "escada__bar escada__bar--c" }}{{ end }}
+          {{ if eq $i 9 }}{{ $classe = "escada__bar escada__bar--topo" }}{{ end }}
+          <li class="{{ $classe }}" style="--h: {{ index $alturas $i }}%">
+            <span class="escada__rotulo">{{ $r }}</span>
+          </li>
+        {{ end }}
+      </ol>
+      <figcaption class="escada__legenda">A (entrada) → B1 a B4 → C1 a C4 → Titular · progressão a cada 24 meses</figcaption>
+    </figure>
+
+    <div class="passos">
+      <article class="passo">
+        <p class="passo__num">01</p>
+        <h3 class="passo__titulo">Até 2024 existia um atalho</h3>
+        <p>Quem terminava o <strong>estágio probatório</strong> (3 anos) com <strong>mestrado ou doutorado</strong> tinha direito à <strong>aceleração da promoção</strong>: pulava direto para o nível B1.</p>
+      </article>
+      <article class="passo">
+        <p class="passo__num">02</p>
+        <h3 class="passo__titulo">Mas metade do caminho já estava andando</h3>
+        <p>Quando a aceleração chegava, o docente já estava <strong>há 1 ano</strong> no nível anterior. Ou seja: já tinha cumprido <strong>12 dos 24 meses</strong> da próxima progressão.</p>
+        <div class="medidor" role="img" aria-label="Doze meses cumpridos de um total de vinte e quatro">
+          {{ range seq 24 }}
+            <span class="medidor__mes{{ if le . 12 }} medidor__mes--feito{{ end }}"></span>
+          {{ end }}
+        </div>
+        <p class="medidor__legenda"><span><strong>12 meses já cumpridos</strong></span><span>faltavam 12</span></p>
+      </article>
+      <article class="passo">
+        <p class="passo__num">03</p>
+        <h3 class="passo__titulo">E cada instituto decidiu diferente</h3>
+        <p>O IFSP <strong>contou o ano já cumprido</strong>. O IFPE <strong>zerou</strong>. De um lado, a próxima progressão em 12 meses; do outro, só em 24.</p>
+        <p class="passo__destaque">Resultado: 12 meses de carreira perdidos — e repetidos em cada degrau seguinte.</p>
+      </article>
+    </div>
+
+    <div class="comparativo">
+      <div class="comparativo__card comparativo__card--ifsp">
+        <p class="comparativo__sigla">IFSP</p>
+        <p class="comparativo__acao">Contou o ano já cumprido</p>
+        <p class="comparativo__efeito">Próxima progressão em <strong>12 meses</strong></p>
+      </div>
+      <div class="comparativo__card comparativo__card--ifpe">
+        <p class="comparativo__sigla">IFPE</p>
+        <p class="comparativo__acao">Zerou o ano já cumprido</p>
+        <p class="comparativo__efeito">Próxima progressão só em <strong>24 meses</strong></p>
+      </div>
+    </div>
+
+    <blockquote class="citacao">
+      <p>Reposicionamento é <strong>contar o tempo que o docente já tinha cumprido</strong> e corrigir o nível de quem foi prejudicado.</p>
+    </blockquote>
+  </div>
+</section>
+
+<section class="sec sec--calc" id="calculadora">
+  <div class="wrap">
+    <p class="eyebrow">02 · Faça a conta</p>
+    <h2 class="h2">Quanto o atraso custa na sua carreira?</h2>
+    <p class="lead">Escolha sua titulação, seu regime e o ano em que a aceleração chegou — ou <strong>busque seu vínculo</strong> pelo índice público do Portal da Transparência. A calculadora soma <strong>degrau por degrau</strong>: o que você já perdeu, o que ainda vai perder e o total até o topo da carreira.</p>
+
+    <div class="busca" id="busca">
+      <p class="busca__titulo">Buscar meu vínculo pelo Portal da Transparência</p>
+      <p class="busca__sub">Nome, cargo e remuneração publicados pela CGU para docentes do IFPE. Sem CPF, sem matrícula e sem cadastro — nada é enviado para fora do seu navegador.</p>
+      <div class="busca__campo">
+        <label class="sr-only" for="busca-nome">Seu nome completo</label>
+        <input id="busca-nome" type="search" placeholder="Digite seu nome completo" autocomplete="off" spellcheck="false" aria-describedby="busca-status">
+        <a class="btn btn--carvao" href="{{ .Site.Params.portalBuscaURL }}" target="_blank" rel="noopener">Abrir o Portal</a>
+      </div>
+      <div id="busca-status" role="status" aria-live="polite"></div>
+      <ul class="resultados" id="busca-resultados"></ul>
+    </div>
+
+    <div class="calc">
+      <form class="form" id="form-calc" novalidate>
+        <fieldset class="campo">
+          <legend class="campo__rotulo">Sua titulação</legend>
+          <div class="opcoes">
+            <label class="opcao"><input type="radio" name="titulacao" value="doutorado" checked><span>Doutorado</span></label>
+            <label class="opcao"><input type="radio" name="titulacao" value="mestrado"><span>Mestrado</span></label>
+            <label class="opcao"><input type="radio" name="titulacao" value="especializacao"><span>Especialização</span></label>
+            <label class="opcao"><input type="radio" name="titulacao" value="graduacao"><span>Graduação</span></label>
+          </div>
+        </fieldset>
+
+        <fieldset class="campo">
+          <legend class="campo__rotulo">Regime de trabalho</legend>
+          <div class="opcoes">
+            <label class="opcao"><input type="radio" name="regime" value="de" checked><span>Dedicação exclusiva</span></label>
+            <label class="opcao"><input type="radio" name="regime" value="h40"><span>40 horas</span></label>
+          </div>
+        </fieldset>
+
+        <div class="campo">
+          <label class="campo__rotulo" for="ano">Ano da aceleração da promoção</label>
+          <div class="select-wrapper">
+            <select id="ano" name="ano">
+              {{ range seq 2012 2025 }}
+                <option value="{{ . }}"{{ if eq . 2019 }} selected{{ end }}>{{ . }}</option>
+              {{ end }}
+            </select>
+          </div>
+          <p class="dica">O ano em que você concluiu o estágio probatório com título e foi acelerado(a) para o B1.</p>
+        </div>
+
+        <div class="campo">
+          <label class="campo__rotulo" for="nivel">Seu nível hoje <span class="campo__opc">opcional</span></label>
+          <div class="select-wrapper">
+            <select id="nivel" name="nivel">
+              <option value="">Estimar pelo ano</option>
+              {{ range $i, $n := (slice "B1" "B2" "B3" "B4" "C1" "C2" "C3" "C4" "Titular") }}
+                <option value="{{ $i }}">{{ $n }}</option>
+              {{ end }}
+            </select>
+          </div>
+          <p class="dica">Se você buscou seu vínculo no Portal, este campo é preenchido automaticamente.</p>
+        </div>
+
+        <p class="form__nota">A conta considera a tabela de referência de abril/2026, valores brutos, sem descontos. <a href="{{ (site.GetPage "/metodologia").RelPermalink }}">Ver metodologia</a>.</p>
+      </form>
+
+      <div class="calc__painel">
+        <div id="resultado" class="resultado" aria-live="polite">
+          <noscript><p>Ative o JavaScript para ver o cálculo.</p></noscript>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sec sec--areia">
+  <div class="wrap">
+    <p class="eyebrow">03 · Não tem doutorado? Também perde.</p>
+    <h2 class="h2">A perda depende do regime e da titulação</h2>
+    <p class="lead">A conta muda com o seu vínculo — mas ela existe em todos eles. Estes são os totais do B1 até o topo permitido para cada titulação.</p>
+
+    <ul class="totais">
+      <li class="total total--destaque">
+        <span class="total__rotulo">Doutorado · dedicação exclusiva</span>
+        <span class="total__valor">R$ {{ lang.FormatNumber 2 $tot.doutorado.de }}</span>
+        <span class="total__nota">do B1 até Titular</span>
+      </li>
+      <li class="total">
+        <span class="total__rotulo">Doutorado · 40 horas</span>
+        <span class="total__valor">R$ {{ lang.FormatNumber 2 $tot.doutorado.h40 }}</span>
+        <span class="total__nota">do B1 até Titular</span>
+      </li>
+      <li class="total">
+        <span class="total__rotulo">Mestrado · dedicação exclusiva</span>
+        <span class="total__valor">R$ {{ lang.FormatNumber 2 $tot.mestrado.de }}</span>
+        <span class="total__nota">do B1 até C4</span>
+      </li>
+      <li class="total">
+        <span class="total__rotulo">Mestrado · 40 horas</span>
+        <span class="total__valor">R$ {{ lang.FormatNumber 2 $tot.mestrado.h40 }}</span>
+        <span class="total__nota">do B1 até C4</span>
+      </li>
+    </ul>
+    <p class="nota">Valores brutos, pela tabela de referência de abril/2026, sem contar reajustes futuros. Sem doutorado não se chega ao Titular; sem mestrado, a carreira para no B4.</p>
+  </div>
+</section>
+
+<section class="sec">
+  <div class="wrap">
+    <p class="eyebrow">04 · A conta completa</p>
+    <h2 class="h2">Degrau por degrau, a perda vai somando</h2>
+    <p class="lead">Exemplo de dois docentes que tomaram posse no mesmo dia, com doutorado em dedicação exclusiva. Um teve o tempo contado; o outro, zerado.</p>
+
+    <p class="formula">
+      <span class="formula__peca">12 salários</span>
+      <span class="formula__mais">+</span>
+      <span class="formula__peca">13º</span>
+      <span class="formula__mais">+</span>
+      <span class="formula__peca">1/3 de férias</span>
+      <span class="formula__mais">=</span>
+      <span class="formula__resultado">13⅓ × a diferença do mês</span>
+    </p>
+
+    <div class="tabela-wrap">
+      <table class="tabela">
+        <caption class="sr-only">Perda anual por degrau para docente com doutorado em dedicação exclusiva</caption>
+        <thead>
+          <tr>
+            <th scope="col">Degrau</th>
+            <th scope="col" class="num">No IFPE<br><span>ainda no nível</span></th>
+            <th scope="col" class="num">Tempo contado<br><span>já no seguinte</span></th>
+            <th scope="col" class="num">Diferença<br><span>por mês</span></th>
+            <th scope="col" class="num">Perda<br><span>no ano (× 13⅓)</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          {{ $vals := $D.titulacoes.doutorado.valores.de }}
+          {{ $niveis := $D.niveis.doutorado }}
+          {{ $ultimo := sub (len $vals) 1 }}
+          {{ range $i, $v := $vals }}
+            {{ if lt $i $ultimo }}
+              {{ $prox := index $vals (add $i 1) }}
+              {{ $dif := sub $prox $v }}
+              {{ $ano := mul $dif $D.fator_anual }}
+              {{ $classe := "" }}
+              {{ if or (eq (index $niveis $i) "B4") (eq (index $niveis $i) "C4") }}{{ $classe = " class=\"linha--salto\"" }}{{ end }}
+              <tr{{ $classe | safeHTMLAttr }}>
+                <th scope="row">{{ index $niveis $i }} → {{ index $niveis (add $i 1) }}</th>
+                <td class="num">{{ lang.FormatNumber 2 $v }}</td>
+                <td class="num">{{ lang.FormatNumber 2 $prox }}</td>
+                <td class="num">{{ lang.FormatNumber 2 $dif }}</td>
+                <td class="num num--forte">{{ lang.FormatNumber 2 $ano }}</td>
+              </tr>
+            {{ end }}
+          {{ end }}
+        </tbody>
+        <tfoot>
+          <tr>
+            <th scope="row">Total na carreira</th>
+            <td colspan="3"></td>
+            <td class="num">R$ {{ lang.FormatNumber 2 $tot.doutorado.de }}</td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+    <p class="nota">Remuneração bruta mensal, dedicação exclusiva, com doutorado. Em destaque, as trocas de classe: é onde o salário salta mais.</p>
+  </div>
+</section>
+
+<section class="sec sec--chapa" id="chapa">
+  <div class="wrap">
+    <p class="eyebrow">05 · Quem está nessa</p>
+    <h2 class="h2">16 candidaturas, 12 campi</h2>
+    <p class="lead">12 docentes, 3 técnicos-administrativos e 1 estudante egressa. Uma chapa, olhares diferentes que convergem num mesmo compromisso com a instituição e com quem a faz todos os dias.</p>
+
+    {{ range .Site.Data.chapa.segmentos }}
+      <div class="segmento">
+        <div class="segmento__cabeca">
+          <h3 class="segmento__titulo">{{ .titulo }}</h3>
+          <span class="segmento__resumo">{{ .resumo }}</span>
+        </div>
+        <ul class="pessoas">
+          {{ range $i, $p := .itens }}
+            <li class="pessoa">
+              <span class="pessoa__num">{{ add $i 1 }}</span>
+              <span class="pessoa__info">
+                <span class="pessoa__nome">{{ $p.nome }}</span>
+                <span class="pessoa__campus">{{ $p.campus }}</span>
+              </span>
+            </li>
+          {{ end }}
+        </ul>
+      </div>
+    {{ end }}
+
+    <div class="pautas">
+      <h3 class="pautas__titulo">Quatro pautas, um mesmo compromisso</h3>
+      <ol class="pautas__lista">
+        <li><strong>30 horas dos TAEs</strong><span>Menos burocracia, mais confiança</span></li>
+        <li><strong>Eleições em dois turnos</strong><span>Democracia de verdade</span></li>
+        <li><strong>Reposicionamento docente</strong><span>Autonomia com coragem</span></li>
+        <li><strong>Reuniões ordinárias presenciais</strong><span>Ombro a ombro</span></li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<section class="cta">
+  <div class="wrap cta__int">
+    <p class="eyebrow eyebrow--ouro">{{ .Site.Params.conselho }}</p>
+    <h2 class="cta__titulo">Vamos levar o reposicionamento ao CONSUP</h2>
+    <ol class="cta__lista">
+      <li>Colocar o reposicionamento docente na pauta do Conselho Superior do IFPE.</li>
+      <li>Defender que o IFPE conte o tempo já cumprido, como fazem o IFSP e outros institutos.</li>
+      <li>Cobrar o reposicionamento de todos os docentes prejudicados.</li>
+    </ol>
+    <p class="cta__frase">Reposicionamento é direito.</p>
+    <div class="cta__acoes">
+      <a class="btn btn--ouro" href="{{ .Site.Params.votacaoURL }}" target="_blank" rel="noopener">Votação online <span aria-hidden="true">→</span></a>
+      <a class="btn btn--fantasma" href="#calculadora">Refazer minha conta</a>
+    </div>
+    <p class="cta__datas">Eleições: 14 e 15 de dezembro, em todos os campi · @{{ .Site.Params.instagram }}</p>
+  </div>
+</section>
+{{ end }}
+
+{{ define "scripts" }}
+  {{ $portal := resources.Get "js/portal.js" | minify | fingerprint "sha256" }}
+  <script src="{{ $portal.RelPermalink }}" integrity="{{ $portal.Data.Integrity }}" defer></script>
+{{ end }}

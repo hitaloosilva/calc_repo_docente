@@ -1,0 +1,59 @@
+# Tabela de referência — remuneração bruta mensal (abril/2026, Lei 15.141/2025)
+# Fonte dos valores de docentes com doutorado em dedicação exclusiva:
+#   material da campanha (cards "Reposicionamento docente").
+# Os demais regimes/titulações foram reconstruídos proporcionalmente de modo a
+# preservar exatamente os totais publicados: R$ 94.982,80 (doutorado, 40h) e
+# R$ 87.016,27 (mestrado, DE). Ver /metodologia/.
+#
+# Arquivo gerado por scripts/gerar-tabela.py — não edite à mão.
+fator_anual: 13.3333333333   # 13 1/3: 12 salários + 13º + 1/3 de férias
+meses_por_degrau: 24         # progressão a cada 24 meses
+meses_de_atraso: 12          # tempo já cumprido que foi zerado
+
+niveis:
+  doutorado: ["B1", "B2", "B3", "B4", "C1", "C2", "C3", "C4", "Titular"]
+  mestrado: ["B1", "B2", "B3", "B4", "C1", "C2", "C3", "C4"]
+  especializacao: ["B1", "B2", "B3", "B4"]
+  graduacao: ["B1", "B2", "B3", "B4"]
+
+# `estimado: true` = titulação não detalhada no material da campanha
+titulacoes:
+  doutorado:
+    rotulo: Doutorado
+    estimado: false
+    valores:
+      de: [14579.19, 15308.15, 16073.55, 16877.23, 20674.61, 21708.34, 22793.76, 23933.44, 26326.81]
+      h40: [8840.76, 9282.80, 9746.94, 10234.29, 12537.00, 13163.85, 13822.05, 14513.14, 15964.47]
+  mestrado:
+    rotulo: Mestrado
+    estimado: false
+    valores:
+      de: [10171.53, 10680.10, 11214.10, 11774.81, 14424.15, 15145.35, 15902.62, 16697.75]
+      h40: [6167.97, 6476.37, 6800.19, 7140.20, 8746.74, 9184.08, 9643.29, 10125.45]
+  especializacao:
+    rotulo: Especialização
+    estimado: true
+    valores:
+      de: [9330.68, 9797.22, 10287.07, 10801.43]
+      h40: [5658.09, 5940.99, 6238.04, 6549.94]
+  graduacao:
+    rotulo: Graduação
+    estimado: true
+    valores:
+      de: [8747.51, 9184.89, 9644.13, 10126.34]
+      h40: [5304.46, 5569.68, 5848.16, 6140.57]
+
+# Totais de perda na carreira (gerados a partir das tabelas acima)
+totais:
+  doutorado:
+    de: 156634.93
+    h40: 94982.80
+  mestrado:
+    de: 87016.27
+    h40: 52766.40
+  especializacao:
+    de: 19610.00
+    h40: 11891.33
+  graduacao:
+    de: 18384.40
+    h40: 11148.13

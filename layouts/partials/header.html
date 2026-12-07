@@ -1,0 +1,15 @@
+<header class="topo">
+  <div class="wrap topo__int">
+    <a class="marca" href="{{ .Site.Home.RelPermalink }}" aria-label="{{ .Site.Params.chapa }} — início">
+      <span class="marca__nome">{{ .Site.Params.chapa }}</span>
+      <span class="marca__sub">{{ .Site.Params.conselho }}</span>
+    </a>
+    <nav class="menu" aria-label="Navegação principal">
+      <a href="{{ .Site.Home.RelPermalink }}#entenda">Entenda</a>
+      <a href="{{ .Site.Home.RelPermalink }}#calculadora">Calculadora</a>
+      <a href="{{ .Site.Home.RelPermalink }}#chapa">Chapa</a>
+      <a href="{{ $met := (site.GetPage "/metodologia").RelPermalink }}{{ $met }}">Metodologia</a>
+      <a class="btn btn--sm btn--gold" href="{{ .Site.Params.votacaoURL }}" target="_blank" rel="noopener">Vote 14 e 15/12</a>
+    </nav>
+  </div>
+</header>

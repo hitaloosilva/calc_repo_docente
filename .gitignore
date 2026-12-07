@@ -1,0 +1,8 @@
+public/
+resources/
+.hugo_build.lock
+_material/
+node_modules/
+.DS_Store
+.preview/
+WhatsApp Unknown*.zip

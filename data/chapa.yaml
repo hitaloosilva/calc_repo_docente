@@ -1,0 +1,46 @@
+# Integrantes da Chapa Classista — Consup IFPE 2027–2029
+segmentos:
+  - chave: docentes
+    titulo: Docentes
+    resumo: 12 candidaturas
+    itens:
+      - nome: Alyson Celson Medeiros de Oliveira
+        campus: Jaboatão
+      - nome: Fagner Diego Spíndola Correia Monteiro
+        campus: Caruaru
+      - nome: Héber Cláudius Nunes da Silva
+        campus: Recife
+      - nome: Heverton Rodrigo Goncalves de Souza
+        campus: Garanhuns
+      - nome: Hitalo Oliveira da Silva
+        campus: Belo Jardim
+      - nome: Jane Miranda Ventura
+        campus: Cabo
+      - nome: José Carlos Almeida Patrício Júnior
+        campus: Vitória
+      - nome: Koenigsberg Lee Ribeiro De Andrade Lima
+        campus: Abreu e Lima
+      - nome: Luciana Padilha Cardoso
+        campus: Olinda
+      - nome: Rodolfo De Luna Oliveira
+        campus: Pesqueira
+      - nome: Silas Nascimento dos Santos
+        campus: Ipojuca
+      - nome: Thiago Gabriel Silva Gameiro
+        campus: Paulista
+  - chave: taes
+    titulo: Técnicos-administrativos
+    resumo: 3 candidaturas
+    itens:
+      - nome: André Luiz Nunes Ferreira
+        campus: Cabo
+      - nome: Andrea Christianne Gomes Barretto
+        campus: Abreu e Lima
+      - nome: Marcílio José de Carvalho Júnior
+        campus: Olinda
+  - chave: estudantes
+    titulo: Estudante egressa
+    resumo: 1 candidatura
+    itens:
+      - nome: Valentina Gomes Alves
+        campus: Cabo

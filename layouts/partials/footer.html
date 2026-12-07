@@ -1,0 +1,17 @@
+<footer class="rodape">
+  <div class="wrap rodape__int">
+    <div class="rodape__marca">
+      <span class="rodape__nome">{{ .Site.Params.chapa }}</span>
+      <span class="rodape__sub">{{ .Site.Params.conselho }} · 16 candidaturas de 12 campi</span>
+    </div>
+    <div class="rodape__info">
+      <p><strong>Votação online:</strong> <a href="{{ .Site.Params.votacaoURL }}" target="_blank" rel="noopener">{{ .Site.Params.votacaoURL }}</a></p>
+      <p><strong>Datas:</strong> 14 e 15 de dezembro, em todos os campi</p>
+      <p><strong>Instagram:</strong> <a href="https://instagram.com/{{ .Site.Params.instagram }}" target="_blank" rel="noopener">@{{ .Site.Params.instagram }}</a></p>
+    </div>
+  </div>
+  <div class="wrap rodape__nota">
+    <p>Esta calculadora é uma ferramenta de debate da campanha e não substitui o contracheque. Os valores são estimativas brutas, sem descontos ou reajustes futuros. Página independente, sem vínculo institucional e sem uso de marca institucional.</p>
+    <p class="rodape__credito">Feito com dados públicos e com o material da campanha · <a href="{{ (site.GetPage "/metodologia").RelPermalink }}">Metodologia e fontes</a></p>
+  </div>
+</footer>

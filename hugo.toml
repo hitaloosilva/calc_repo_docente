@@ -1,0 +1,29 @@
+baseURL = "https://hitaloosilva.github.io/calc_repo_docente/"
+languageCode = "pt-BR"
+defaultContentLanguage = "pt-br"
+title = "Chapa Classista · Calculadora do reposicionamento"
+enableRobotsTXT = true
+disableKinds = ["taxonomy", "term", "RSS"]
+
+[params]
+  descricao = "Calculadora de perdas salariais do reposicionamento docente: veja quanto o atraso na contagem do tempo já cumprido custa na sua carreira."
+  chapa = "Chapa Classista"
+  conselho = "CONSUP IFPE 2027–2029"
+  instagram = "classista.chapa"
+  votacaoURL = "https://fluxo.ifpe.edu.br"
+  votacaoTexto = "Votação online: 14 e 15 de dezembro"
+  campi = "12 campi"
+  candidaturas = "16 candidaturas"
+  portalURL = "https://portaldatransparencia.gov.br/"
+  portalBuscaURL = "https://portaldatransparencia.gov.br/busca"
+
+[markup]
+  [markup.goldmark]
+    [markup.goldmark.renderer]
+      unsafe = true
+  [markup.highlight]
+    noClasses = false
+
+[minify]
+  [minify.tdewolff.html]
+    keepWhitespace = false

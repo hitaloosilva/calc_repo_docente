@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  {{ partial "head.html" . }}
+</head>
+<body data-metodologia="{{ (site.GetPage "/metodologia").RelPermalink }}">
+  {{ partial "header.html" . }}
+  <main id="conteudo">
+    {{ block "main" . }}{{ end }}
+  </main>
+  {{ partial "footer.html" . }}
+  <script>
+    window.CALC_DADOS = {{ .Site.Data.salarios | jsonify | safeJS }};
+    window.PORTAL_CFG = {
+      indice: {{ "servidores.json" | relURL }},
+      portal: {{ .Site.Params.portalURL }},
+      busca: {{ .Site.Params.portalBuscaURL }}
+    };
+  </script>
+  {{ $js := resources.Get "js/calculadora.js" | minify | fingerprint "sha256" }}
+  <script src="{{ $js.RelPermalink }}" integrity="{{ $js.Data.Integrity }}" defer></script>
+  {{ block "scripts" . }}{{ end }}
+</body>
+</html>

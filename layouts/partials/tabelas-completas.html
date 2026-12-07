@@ -1,0 +1,43 @@
+{{ $D := .Site.Data.salarios }}
+<section class="tabelas-completas">
+  <h2 class="h2" style="margin-top:3rem">Tabelas usadas no cálculo</h2>
+  <p class="lead">Remuneração bruta mensal por nível, titulação e regime. Os totais da última coluna são a perda na carreira completa (× 13⅓).</p>
+
+  {{ range (slice "doutorado" "mestrado" "especializacao" "graduacao") }}{{ $tit := . }}{{ $t := index $D.titulacoes $tit }}
+    <div class="tabela-wrap" style="margin-top:1.5rem">
+      <table class="tabela">
+        <caption class="tabela__cap">
+          {{ $t.rotulo }}{{ if $t.estimado }} <span class="selo selo--futuro">estimativa</span>{{ end }}
+        </caption>
+        <thead>
+          <tr>
+            <th scope="col">Nível</th>
+            <th scope="col" class="num">Dedicação exclusiva</th>
+            <th scope="col" class="num">40 horas</th>
+          </tr>
+        </thead>
+        <tbody>
+          {{ $niveis := index $D.niveis $tit }}
+          {{ $de := index $t.valores "de" }}
+          {{ $h40 := index $t.valores "h40" }}
+          {{ range $i, $n := $niveis }}
+            <tr>
+              <th scope="row">{{ $n }}</th>
+              <td class="num">{{ lang.FormatNumber 2 (index $de $i) }}</td>
+              <td class="num">{{ lang.FormatNumber 2 (index $h40 $i) }}</td>
+            </tr>
+          {{ end }}
+        </tbody>
+        <tfoot>
+          <tr>
+            <th scope="row">Perda total na carreira</th>
+            <td class="num">R$ {{ lang.FormatNumber 2 (index $D.totais $tit "de") }}</td>
+            <td class="num">R$ {{ lang.FormatNumber 2 (index $D.totais $tit "h40") }}</td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+  {{ end }}
+
+  <p class="nota">Valores brutos, tabela de referência de abril/2026. Doutorado e mestrado reproduzem os totais publicados no material da campanha; especialização e graduação são estimativas.</p>
+</section>
