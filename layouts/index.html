@@ -98,9 +98,9 @@
         <fieldset class="campo">
           <legend class="campo__rotulo">Sua titulação</legend>
           <div class="opcoes">
-            <label class="opcao"><input type="radio" name="titulacao" value="doutorado" checked><span>Doutorado</span></label>
-            <label class="opcao"><input type="radio" name="titulacao" value="mestrado"><span>Mestrado</span></label>
-            <label class="opcao"><input type="radio" name="titulacao" value="especializacao"><span>Especialização</span></label>
+            <label class="opcao"><input type="radio" name="titulacao" value="doutorado" checked><span>RSC III ou Doutorado</span></label>
+            <label class="opcao"><input type="radio" name="titulacao" value="mestrado"><span>RSC II ou Mestrado</span></label>
+            <label class="opcao"><input type="radio" name="titulacao" value="especializacao"><span>RSC I ou Especialização</span></label>
             <label class="opcao"><input type="radio" name="titulacao" value="graduacao"><span>Graduação</span></label>
           </div>
         </fieldset>
@@ -113,32 +113,25 @@
           </div>
         </fieldset>
 
-        <div class="campo">
-          <label class="campo__rotulo" for="ano">Ano da aceleração da promoção</label>
-          <div class="select-wrapper">
-            <select id="ano" name="ano">
-              {{ range seq 2012 2025 }}
-                <option value="{{ . }}"{{ if eq . 2019 }} selected{{ end }}>{{ . }}</option>
-              {{ end }}
-            </select>
-          </div>
-          <p class="dica">O ano em que você concluiu o estágio probatório com título e foi acelerado(a) para o B1.</p>
+        <div class="campo campo--data">
+          <label class="campo__rotulo" for="entrada">Entrada em exercício</label>
+          <input type="date" id="entrada" name="entrada" min="1990-01-01" max="2026-12-31" value="2016-03-01">
         </div>
 
-        <div class="campo">
-          <label class="campo__rotulo" for="nivel">Seu nível hoje <span class="campo__opc">opcional</span></label>
-          <div class="select-wrapper">
-            <select id="nivel" name="nivel">
-              <option value="">Estimar pelo ano</option>
-              {{ range $i, $n := (slice "B1" "B2" "B3" "B4" "C1" "C2" "C3" "C4" "Titular") }}
-                <option value="{{ $i }}">{{ $n }}</option>
-              {{ end }}
-            </select>
-          </div>
-          <p class="dica">Serve para conferir a conta com o seu contracheque: o nível em que você está hoje.</p>
+        <div class="campo campo--data">
+          <label class="campo__rotulo" for="aceleracao">Data da aceleração da promoção</label>
+          <input type="date" id="aceleracao" name="aceleracao" min="1990-01-01" max="2026-12-31" value="2019-07-01">
+          <p class="dica">O dia em que a promoção foi efetivada (não o mês em que você passou a ter o título).</p>
         </div>
 
-        <p class="form__nota">A conta considera a tabela de referência de abril/2026, valores brutos, sem descontos. <a href="{{ (site.GetPage "/metodologia").RelPermalink }}">Ver metodologia</a>.</p>
+        <details class="ajustes" id="ajustes">
+          <summary>As progressões seguintes saíram no prazo? Ajustar datas</summary>
+          <p class="dica">Por padrão, cada progressão acontece no interstício legal (24 meses; 18 meses até dezembro de 2012). Se a sua só foi solicitada depois, informe a data real de cada uma.</p>
+          <div class="ajustes__lista" id="ajustes-lista"></div>
+        </details>
+
+        <p class="form__nota">A conta usa as tabelas salariais de 2015 a 2026 e o IPCA do Banco Central. <a href="{{ (site.GetPage "/metodologia").RelPermalink }}">Ver metodologia</a>.</p>
+        <p class="form__nota form__nota--escopo"><strong>Escopo:</strong> a simulação começa no <strong>B1</strong> (classe D III, nível 1) e vai até o Titular. Quem foi acelerado para as classes de entrada — D I/D II, como o <em>101 → 201</em> — não é representado nesta versão.</p>
       </form>
 
       <div class="calc__painel">

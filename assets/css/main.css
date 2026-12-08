@@ -421,6 +421,38 @@ section[id] { scroll-margin-top: 84px; }
 .opcao input:focus-visible + span { outline: 2px solid var(--carvao); outline-offset: 2px; }
 .opcao:hover span { border-color: var(--vermelho); }
 
+input[type="date"] {
+  width: 100%;
+  padding: .65rem .8rem;
+  font: inherit;
+  font-size: .95rem;
+  font-weight: 600;
+  color: var(--texto);
+  background: var(--branco);
+  border: 1px solid var(--borda-forte);
+  border-radius: var(--raio);
+}
+input[type="date"]:focus { outline: 2px solid var(--vermelho); outline-offset: 1px; }
+
+.ajustes {
+  margin: 0 0 1.2rem;
+  border: 1px solid var(--borda);
+  background: var(--creme);
+  padding: .7rem .8rem;
+}
+.ajustes summary {
+  cursor: pointer;
+  font-size: .8rem;
+  font-weight: 700;
+  color: var(--texto-suave);
+  line-height: 1.35;
+}
+.ajustes[open] summary { margin-bottom: .6rem; }
+.ajustes__lista { display: grid; gap: .45rem; margin-top: .6rem; }
+.ajuste { display: grid; grid-template-columns: 92px 1fr; align-items: center; gap: .6rem; }
+.ajuste span { font-size: .76rem; font-weight: 600; color: var(--texto-suave); }
+.ajuste input { padding: .45rem .55rem; font-size: .84rem; }
+
 .select-wrapper { position: relative; }
 .select-wrapper::after {
   content: "▾";
@@ -676,6 +708,9 @@ section[id] { scroll-margin-top: 84px; }
 .tabela tbody tr.linha--salto { background: var(--ouro-claro); }
 .tabela .linha--corrente { box-shadow: inset 3px 0 0 var(--vermelho); }
 .tabela .num { text-align: right; font-variant-numeric: tabular-nums; }
+.tabela .datas { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.tabela .datas span { display: block; font-size: .74rem; line-height: 1.35; color: var(--texto-suave); }
+.tabela .datas span + span { color: var(--texto-fraco); }
 .tabela .num--forte { font-weight: 700; }
 .tabela tfoot th,
 .tabela tfoot td {

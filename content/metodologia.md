@@ -7,16 +7,30 @@ layout: single
 
 ## O que esta calculadora faz
 
-Ela projeta a **perda de remuneração** de um docente EBTT que teve a aceleração da promoção antes de 2025 e, no momento da aceleração, já havia cumprido **metade do tempo** para a próxima progressão.
+Ela projeta a **perda de remuneração** de um docente EBTT que teve a aceleração da promoção antes de 2025 e, no momento da aceleração, já havia cumprido **metade do interstício** para a próxima progressão.
 
-O IFPE **zerou** esse tempo. O IFSP e outros institutos **contaram** esse tempo. O efeito prático: a cada degrau, o docente do IFPE chega **12 meses depois** de quem teve o tempo contado — e passa esses 12 meses recebendo o salário do nível anterior.
+O IFPE **zerou** esse tempo. O IFSP e outros institutos **contaram** esse tempo. O efeito prático: a cada degrau, o docente do IFPE chega **mais tarde** de quem teve o tempo contado — e passa esse intervalo recebendo o salário do nível anterior.
 
-A simulação é feita **mês a mês**, do início da aceleração até o topo da carreira, comparando:
+### O modelo trabalha com datas
 
-- **trajetória corrigida** — progressões a cada 24 meses, contando o tempo já cumprido (próxima progressão em 12 meses);
-- **trajetória no IFPE** — progressões a cada 24 meses, com o tempo já cumprido zerado.
+São três entradas de data:
 
-Cada mês em que os dois calendários apontam níveis diferentes gera uma diferença de remuneração. A soma dessas diferenças é a perda.
+1. **entrada em exercício**;
+2. **data da aceleração da promoção** (o dia em que a promoção foi efetivada, não o mês em que o título foi obtido);
+3. **a data real de cada progressão seguinte**, quando ela não saiu no prazo.
+
+O cálculo monta duas trajetórias e as compara **mês a mês**:
+
+- **como aconteceu** — usa as datas reais informadas;
+- **como teria acontecido** — as mesmas datas, deslocadas para trás pelo tempo que foi zerado (metade do interstício: 12 meses no regime de 24 meses).
+
+Cada mês em que as duas trajetórias apontam níveis diferentes gera uma diferença de remuneração, calculada com a tabela vigente naquele mês.
+
+### Interstício: 18 ou 24 meses
+
+Até dezembro de 2012 o interstício era de **18 meses**. A Lei 12.772/2012 passou para **24 meses**, e quem já estava em curso pôde fazer a próxima progressão em 18. A calculadora aplica 18 meses para datas anteriores a dezembro/2012 e 24 meses a partir dali — e, por isso, o tempo zerado pode ser 9 ou 12 meses, conforme a data da aceleração.
+
+> **Por que as datas importam:** o total da carreira é o mesmo em qualquer data (a perda é sempre um interstício por degrau), mas **quanto já foi perdido até hoje** muda muito conforme as datas reais. Progressões que "comem mosca" e são solicitadas com atraso deslocam a perda para frente e alteram o valor já acumulado, a correção pela inflação e os valores nominais.
 
 ## As premissas da conta
 
@@ -88,7 +102,8 @@ A correção usa o IPCA do mês da perda até o último mês disponível na sér
 
 ### Limites
 
-- A carreira é modelada a partir do **B1** (classe DIII, nível 1); as classes de entrada D(I e II) não entram na conta.
+- A carreira é modelada a partir do **B1** (classe D III, nível 1). Quem foi acelerado para as **classes de entrada D I/D II** (o caso "101 → 201", por exemplo, de quem acelerou com RSC I) **não é representado** — falta definir como tratar a aglutinação de D I e D II na malha de 2025.
+- A promoção entre classes e a progressão entre níveis são tratadas com o mesmo interstício; se as regras de promoção tiverem prazo próprio, é preciso ajustar.
 - Não há tabela para **2013–2014** nos documentos usados (o acordo de 2012 está digitalizado como imagem); meses anteriores a maio/2015 usam a malha de 2015.
 - Entre agosto/2019 e janeiro/2025 não há malha intermediária nos documentos: esses meses usam a tabela de 08/2019.
 
