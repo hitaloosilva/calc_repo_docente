@@ -78,9 +78,9 @@ A data da virada e os dois prazos ficam em `data/salarios.yaml`, no bloco `inter
 
 ## As premissas da conta
 
-1. **Progressão a cada 24 meses.** É a regra da carreira EBTT usada no material da campanha.
+1. **Progressão no interstício legal:** 24 meses, ou 18 para o interstício que já estava em curso em dezembro de 2012 (ver acima).
 2. **Fator anual de 13⅓.** A perda mensal é convertida em anual como *12 salários + 13º + 1/3 de férias* (12 + 1 + ⅓ = 13⅓).
-3. **12 meses de atraso por degrau.** Exatamente o tempo que já havia sido cumprido e foi desconsiderado.
+3. **Metade do interstício zerada.** O tempo já cumprido que o IFPE desconsiderou é metade do interstício: 12 meses no regime de 24, 9 meses no de 18.
 4. **Trajetória regular.** Assume-se que as progressões aconteceram (e acontecerão) nos prazos, sem interrupções, afastamentos ou mudanças de regime.
 5. **Valores brutos.** Sem descontos de previdência, imposto de renda ou sindicato.
 6. **Sem reajustes futuros.** A tabela é a de referência de abril/2026, aplicada a toda a carreira — logo, valores constantes dessa data (ver *Tabelas ao longo do tempo*). Reajustes futuros aumentariam a perda em reais.
