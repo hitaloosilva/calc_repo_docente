@@ -51,7 +51,7 @@ Até dezembro de 2012 o interstício era de **18 meses**. A Lei 12.772/2012 pass
 4. **Trajetória regular.** Assume-se que as progressões aconteceram (e acontecerão) nos prazos, sem interrupções, afastamentos ou mudanças de regime.
 5. **Valores brutos.** Sem descontos de previdência, imposto de renda ou sindicato.
 6. **Sem reajustes futuros.** A tabela é a de referência de abril/2026, aplicada a toda a carreira — logo, valores constantes dessa data (ver *Tabelas ao longo do tempo*). Reajustes futuros aumentariam a perda em reais.
-7. **Topo da carreira conforme a titulação.** Doutorado vai até Titular; mestrado vai até C4; especialização e graduação param no B4.
+7. **Topo da carreira conforme a titulação.** Todas as titulações chegam ao **C1** (D IV, nível 1). Só o doutorado passa disso: vai até o **Titular** — mas o RSC III não concede o Titular por si, pois a promoção à classe Titular tem requisito próprio. Quem é doutor e não chegou ao Titular pode desmarcar a opção e ver a conta até o C4.
 
 ## De onde vêm os valores
 
@@ -111,10 +111,18 @@ Os índices vêm do **Banco Central** (SGS 433, IPCA mensal, e SGS 188, INPC), b
 
 A correção usa o IPCA do mês da perda até o último mês disponível na série. Meses futuros não são corrigidos — a projeção não embute inflação futura, apenas a tabela salarial vigente.
 
+### Divergência com o material impresso
+
+O material da campanha calcula o caso do **mestrado** do B1 até o **C4**, chegando a R$ 87.016,27. Com o teto oficial — todas as titulações chegam ao **C1** e só o doutorado passa disso — o mesmo mestrado em dedicação exclusiva resulta em **R$ 56.701,60**.
+
+O número do doutorado (R$ 156.634,93) continua idêntico, porque esse caso vai do B1 ao Titular.
+
+Vale ajustar o panfleto: o valor de mestrado está superestimado em cerca de R$ 30 mil.
+
 ### Limites
 
 - A carreira vai do **101 ao Titular**, e cabe ao usuário indicar em que nível ficou após a aceleração (o padrão é o B1; quem acelerou com RSC I muitas vezes foi para o 201).
-- **Topo por titulação** (premissa): doutorado chega ao Titular, mestrado para no C4, RSC I e graduação param no B4. Se a regra for outra, os totais por titulação mudam.
+- **Topo por titulação**: todas as titulações chegam ao C1; só o doutorado segue até o Titular (com o requisito próprio da classe, que o RSC III não supre).
 - Depois de 2025 as classes **D I e D II foram aglutinadas** num nível único — por isso, nessa malha, 201 e 202 têm o mesmo valor. Como o reposicionamento é um problema anterior a 2025, o efeito prático fica no histórico.
 - A promoção entre classes e a progressão entre níveis são tratadas com o mesmo interstício; se as regras de promoção tiverem prazo próprio, é preciso ajustar.
 - Não há tabela para **2013–2014** nos documentos usados (o acordo de 2012 está digitalizado como imagem); meses anteriores a maio/2015 usam a malha de 2015.

@@ -51,11 +51,15 @@ Os valores de **doutorado em dedicação exclusiva** vêm do material da campanh
 titulações são derivados proporcionalmente e o script **confere** que os três
 totais publicados são reproduzidos exatamente:
 
-| Cenário | Total publicado |
+| Cenário | Total |
 | --- | ---: |
-| Doutorado · DE | R$ 156.634,93 |
-| Doutorado · 40h | R$ 94.982,80 |
-| Mestrado · DE | R$ 87.016,27 |
+| Doutorado · DE, até o Titular | R$ 156.634,93 (igual ao material) |
+| Doutorado · 40h, até o Titular | R$ 94.982,80 (igual ao material) |
+| Mestrado · DE, até o C1 | R$ 56.701,60 |
+
+O material impresso calcula o mestrado até o C4 (R$ 87.016,27). Como todas as
+titulações chegam ao C1 e só o doutorado passa disso, o valor de mestrado cai —
+ver `/metodologia/`.
 
 ```bash
 python3 scripts/gerar-tabela.py   # reescreve data/salarios.yaml e valida

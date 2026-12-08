@@ -409,6 +409,11 @@ form > fieldset.campo:not(:first-child) { margin-top: 1.4rem; }
 .opcoes { display: grid; grid-template-columns: 1fr 1fr; gap: .45rem; }
 .opcao { position: relative; display: block; cursor: pointer; }
 .opcao input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.opcao--linha span { text-align: left; padding: .6rem .7rem; }
+.opcao--linha input { position: absolute; opacity: 0; }
+.opcao--linha { grid-column: 1 / -1; }
+.campo--titular[hidden] { display: none; }
+
 .opcao small {
   display: block;
   font-size: .64rem;

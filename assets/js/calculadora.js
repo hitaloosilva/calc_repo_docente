@@ -147,6 +147,13 @@
     return D.niveis[tit].length - 1;
   }
 
+  /* teto efetivo: doutorado vai até o C4 se o docente não for Titular */
+  function topoEfetivo(tit, titular) {
+    var t = topoDe(tit);
+    if (tit === 'doutorado' && !titular) return Math.min(t, t - 1);
+    return t;
+  }
+
   /* titulação em vigor numa data. Regra: título SEM data é considerado
      adquirido desde o início; título COM data vale a partir dela. Nunca passa
      da titulação final declarada. */
@@ -172,7 +179,7 @@
 
   function simular(cfg) {
     var niveis = niveisCanon();
-    var topFinal = topoDe(cfg.titulacao);
+    var topFinal = topoEfetivo(cfg.titulacao, cfg.titular);
     var base = Math.min(cfg.inicioNivel || 0, topFinal);
     var inicio = cfg.aceleracao;
     var eventos = cfg.eventos.slice(0, topFinal - base);
@@ -202,7 +209,7 @@
       var data = somarMeses(inicio, m);
       var chave = chaveDe(data);
       var titMes = titulacaoEm(cfg, data);
-      var limite = topoDe(titMes);
+      var limite = (titMes === cfg.titulacao) ? topFinal : topoDe(titMes);
 
       var nivelReal = Math.min(nivelDe(eventos, data), limite);
       var nivelIdeal = Math.min(nivelDe(eventosCorrigidos, data), limite);
@@ -222,7 +229,7 @@
     }
 
     var titHoje = titulacaoEm(cfg, hoje);
-    var limiteHoje = topoDe(titHoje);
+    var limiteHoje = (titHoje === cfg.titulacao) ? topFinal : topoDe(titHoje);
     var hojeReal = Math.min(nivelDe(eventos, hoje), limiteHoje);
     var hojeIdeal = Math.min(nivelDe(eventosCorrigidos, hoje), limiteHoje);
 
@@ -286,7 +293,9 @@
     var tit = form.querySelector('input[name="titulacao"]:checked');
     var reg = form.querySelector('input[name="regime"]:checked');
     var titulacao = tit ? tit.value : 'doutorado';
-    var topFinal = topoDe(titulacao);
+    var titularEl = form.querySelector('#titular');
+    var titular = titularEl ? titularEl.checked : true;
+    var topFinal = topoEfetivo(titulacao, titular);
 
     var entrada = null, aceleracao = null, inicioNivel = Math.min(4, topFinal), datasTitulo = {};
 
@@ -327,6 +336,7 @@
     return {
       modo: modo,
       titulacao: titulacao,
+      titular: titular,
       regime: reg ? reg.value : 'de',
       entrada: entrada,
       aceleracao: aceleracao,
@@ -420,6 +430,7 @@
     var perfil = perfilAtual();
     var baseCfg = {
       titulacao: perfil.titulacao,
+      titular: perfil.titular,
       regime: perfil.regime,
       inicioNivel: perfil.inicioNivel,
       aceleracao: perfil.aceleracao,
@@ -525,6 +536,12 @@
     listaAjustes.innerHTML = html;
   }
 
+  function atualizarTitular() {
+    var campo = document.getElementById('campo-titular');
+    var tit = form.querySelector('input[name="titulacao"]:checked');
+    if (campo) campo.hidden = !tit || tit.value !== 'doutorado';
+  }
+
   function aplicarModo() {
     var modoEl = form.querySelector('input[name="modo"]:checked');
     var modo = modoEl ? modoEl.value : 'simples';
@@ -536,6 +553,7 @@
 
   form.addEventListener('change', function (e) {
     if (e.target && e.target.name === 'modo') aplicarModo();
+    if (e.target && (e.target.name === 'titulacao' || e.target.id === 'titular')) atualizarTitular();
     if (e.target && (e.target.id === 'aceleracao' || e.target.name === 'titulacao' ||
         e.target.id === 'nivelInicio')) desenharAjustes();
     render();
@@ -543,6 +561,7 @@
   form.addEventListener('submit', function (e) { e.preventDefault(); render(); });
 
   aplicarModo();
+  atualizarTitular();
   desenharAjustes();
   render();
 })();
