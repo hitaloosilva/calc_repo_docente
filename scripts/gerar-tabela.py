@@ -37,9 +37,9 @@ INDICE_C4 = 11
 TOPO = {"doutorado": 13, "mestrado": INDICE_C4 + 1, "especializacao": INDICE_C4 + 1,
         "graduacao": INDICE_C4 + 1}
 ROTULOS = {
-    "doutorado": "RSC III ou Doutorado",
-    "mestrado": "RSC II ou Mestrado",
-    "especializacao": "RSC I ou Especialização",
+    "doutorado": "Doutorado",
+    "mestrado": "Mestrado ou RSC II",
+    "especializacao": "Especialização ou RSC I",
     "graduacao": "Graduação",
 }
 

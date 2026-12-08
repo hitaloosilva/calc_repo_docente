@@ -58,7 +58,8 @@ totais publicados são reproduzidos exatamente:
 | Mestrado · DE, até o C4 | R$ 87.016,27 |
 
 Todas as titulações chegam ao C4; só o doutorado passa disso, e o RSC III não
-concede o Titular por si.
+concede o Titular por si — a RSC III paga a mesma RT do doutorado, mas o teto é
+o C4. Por isso o formulário separa "Doutorado" de "RSC III".
 
 ```bash
 python3 scripts/gerar-tabela.py   # reescreve data/salarios.yaml e valida

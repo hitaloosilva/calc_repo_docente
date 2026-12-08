@@ -106,11 +106,13 @@
         <fieldset class="campo">
           <legend class="campo__rotulo">Sua titulação hoje</legend>
           <div class="opcoes">
-            <label class="opcao"><input type="radio" name="titulacao" value="doutorado" checked><span>RSC III ou Doutorado</span></label>
-            <label class="opcao"><input type="radio" name="titulacao" value="mestrado"><span>RSC II ou Mestrado</span></label>
-            <label class="opcao"><input type="radio" name="titulacao" value="especializacao"><span>RSC I ou Especialização</span></label>
+            <label class="opcao"><input type="radio" name="titulacao" value="doutorado" checked><span>Doutorado</span></label>
+            <label class="opcao"><input type="radio" name="titulacao" value="rsc3"><span>RSC III<small>sem doutorado</small></span></label>
+            <label class="opcao"><input type="radio" name="titulacao" value="mestrado"><span>Mestrado ou RSC II</span></label>
+            <label class="opcao"><input type="radio" name="titulacao" value="especializacao"><span>Especialização ou RSC I</span></label>
             <label class="opcao"><input type="radio" name="titulacao" value="graduacao"><span>Graduação</span></label>
           </div>
+          <p class="dica">A RSC dá a mesma retribuição por titulação, mas o <strong>RSC III não abre a classe Titular</strong> — só o doutorado abre. RSC I e RSC II têm o mesmo teto de especialização e mestrado (C4).</p>
         </fieldset>
 
         <fieldset class="campo">
@@ -165,17 +167,17 @@
               <input type="checkbox" id="titular" checked>
               <span>Já sou Professor Titular</span>
             </label>
-            <p class="dica">O RSC III (doutorado) não concede o Titular por si — a promoção à classe Titular tem requisito próprio. Desmarque se você não chegou lá: a carreira passa a contar até o C4.</p>
+            <p class="dica">A classe Titular tem requisito próprio — o título de doutorado não concede a promoção por si. Desmarque se você não chegou lá: a carreira passa a contar até o C4.</p>
           </div>
 
           <fieldset class="campo">
             <legend class="campo__rotulo">Quando você obteve cada título <span class="campo__opc">opcional</span></legend>
             <div class="titulos">
-              <label class="titulo"><span>RSC I ou Especialização</span>
+              <label class="titulo"><span>Especialização ou RSC I</span>
                 <input type="date" id="data-especializacao" min="1970-01-01" max="2026-12-31"></label>
-              <label class="titulo"><span>RSC II ou Mestrado</span>
+              <label class="titulo"><span>Mestrado ou RSC II</span>
                 <input type="date" id="data-mestrado" min="1970-01-01" max="2026-12-31"></label>
-              <label class="titulo"><span>RSC III ou Doutorado</span>
+              <label class="titulo"><span>Doutorado ou RSC III</span>
                 <input type="date" id="data-doutorado" min="1970-01-01" max="2026-12-31"></label>
             </div>
             <p class="dica">Sem data, o título é considerado desde a aceleração. Com a data, o cálculo usa a retribuição por titulação de cada período — quem só concluiu o doutorado depois recebia a RT anterior até lá.</p>

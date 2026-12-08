@@ -147,10 +147,11 @@
     return D.niveis[tit].length - 1;
   }
 
-  /* teto efetivo: doutorado vai até o C4 se o docente não for Titular */
-  function topoEfetivo(tit, titular) {
+  /* teto efetivo: doutorado vai até o C4 se o docente não for Titular;
+     RSC III nunca abre o Titular (mesma RT, requisito de classe diferente) */
+  function topoEfetivo(tit, titular, semTitular) {
     var t = topoDe(tit);
-    if (tit === 'doutorado' && !titular) return Math.min(t, t - 1);
+    if (tit === 'doutorado' && (!titular || semTitular)) return Math.min(t, t - 1);
     return t;
   }
 
@@ -179,7 +180,7 @@
 
   function simular(cfg) {
     var niveis = niveisCanon();
-    var topFinal = topoEfetivo(cfg.titulacao, cfg.titular);
+    var topFinal = topoEfetivo(cfg.titulacao, cfg.titular, cfg.semTitular);
     var base = Math.min(cfg.inicioNivel || 0, topFinal);
     var inicio = cfg.aceleracao;
     var eventos = cfg.eventos.slice(0, topFinal - base);
@@ -292,10 +293,12 @@
     var modo = modoEl ? modoEl.value : 'simples';
     var tit = form.querySelector('input[name="titulacao"]:checked');
     var reg = form.querySelector('input[name="regime"]:checked');
-    var titulacao = tit ? tit.value : 'doutorado';
+    var escolha = tit ? tit.value : 'doutorado';
+    var semTitular = (escolha === 'rsc3');
+    var titulacao = semTitular ? 'doutorado' : escolha;   // mesma tabela de RT
     var titularEl = form.querySelector('#titular');
     var titular = titularEl ? titularEl.checked : true;
-    var topFinal = topoEfetivo(titulacao, titular);
+    var topFinal = topoEfetivo(titulacao, titular, semTitular);
 
     var entrada = null, aceleracao = null, inicioNivel = Math.min(4, topFinal), datasTitulo = {};
 
@@ -336,6 +339,8 @@
     return {
       modo: modo,
       titulacao: titulacao,
+      escolha: escolha,
+      semTitular: semTitular,
       titular: titular,
       regime: reg ? reg.value : 'de',
       entrada: entrada,
@@ -431,6 +436,7 @@
     var baseCfg = {
       titulacao: perfil.titulacao,
       titular: perfil.titular,
+      semTitular: perfil.semTitular,
       regime: perfil.regime,
       inicioNivel: perfil.inicioNivel,
       aceleracao: perfil.aceleracao,
@@ -468,7 +474,7 @@
               '</ul>' +
             '</div>'
           : '') +
-        '<p class="resultado__selo">' + esc(s.serie.rotulo) + ' · ' +
+        '<p class="resultado__selo">' + esc(perfil.semTitular ? 'RSC III (sem doutorado)' : s.serie.rotulo) + ' · ' +
           (perfil.regime === 'de' ? 'dedicação exclusiva' : '40 horas') + ' · ' + entradas +
           (perfil.usouAjuste ? ' · datas de progressão ajustadas' : '') +
           (titulos.length ? ' · ' + titulos.join(' · ') : '') +

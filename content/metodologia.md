@@ -16,6 +16,20 @@ O IFPE **zerou** esse tempo. O IFSP e outros institutos **contaram** esse tempo.
 - **Simples** — titulação, regime e o **ano** da aceleração. Serve para uma conta rápida: as datas caem no meio do ano e as progressões seguem o interstício.
 - **Avançada** — datas exatas de entrada em exercício e da aceleração, nível em que o docente ficou após a promoção, a data real de cada progressão e **quando obteve cada título**.
 
+### RSC e título
+
+A **RSC** (Retribuição por Saberes e Competências) dá a mesma retribuição por titulação que o título correspondente, mas **não** abre as mesmas portas:
+
+| Situação | RT equivalente | Teto |
+| --- | --- | --- |
+| Doutorado | RSC III | Titular (com o requisito próprio da classe) |
+| RSC III, sem doutorado | RSC III | C4 |
+| Mestrado | RSC II | C4 |
+| Especialização | RSC I | C4 |
+| Graduação | — | C4 |
+
+A distinção que importa de fato é a do topo: **RSC III e doutorado pagam o mesmo, mas só o doutorado pode chegar ao Titular**. Por isso o formulário separa as duas opções — a de RSC III não mostra o campo de Titular.
+
 ### Quando o título foi obtido
 
 A retribuição por titulação (RT) só passa a valer a partir do título. Quem concluiu o doutorado em 2023 recebeu a RT de mestrado até lá — e, portanto, perdeu menos nos degraus anteriores. O modo avançado aceita três datas: RSC I (especialização), RSC II (mestrado) e RSC III (doutorado).
