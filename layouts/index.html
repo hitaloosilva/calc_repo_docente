@@ -116,14 +116,19 @@
         </fieldset>
 
         <div class="campo campo--titular" id="campo-titular">
-          <label class="interruptor">
-            <input type="checkbox" id="titular" checked>
-            <span class="interruptor__texto">
-              <strong>Já sou Professor Titular</strong>
-              <small>A classe Titular tem requisito próprio de promoção — o doutorado não a concede por si. Desmarcado, a conta para no C4.</small>
-            </span>
-            <span class="interruptor__chave" aria-hidden="true"></span>
-          </label>
+          <span class="campo__rotulo">Promoção a Titular</span>
+          <div class="opcoes opcoes--tres">
+            <label class="opcao"><input type="radio" name="titularidade" value="ja" checked><span>Já sou Titular</span></label>
+            <label class="opcao"><input type="radio" name="titularidade" value="pretendo"><span>Pretendo me tornar</span></label>
+            <label class="opcao"><input type="radio" name="titularidade" value="nao"><span>Não pretendo</span></label>
+          </div>
+          <p class="dica">A classe Titular tem requisito próprio — o doutorado não a concede por si. Só o doutorado pode chegar lá.</p>
+
+          <div class="campo campo--data" id="campo-data-titular" hidden>
+            <label class="campo__rotulo" for="data-titular">Data da promoção a Titular</label>
+            <input type="date" id="data-titular" min="1990-01-01" max="2045-12-31">
+            <p class="dica">Se você já é Titular, informe quando a promoção foi efetivada. Sem a data, ela entra no fim da projeção.</p>
+          </div>
         </div>
 
         <fieldset class="campo">

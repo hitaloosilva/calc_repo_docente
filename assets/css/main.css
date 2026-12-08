@@ -407,9 +407,11 @@ form > fieldset.campo:not(:first-child) { margin-top: 1.4rem; }
   color: var(--texto-fraco);
 }
 .opcoes { display: grid; grid-template-columns: 1fr 1fr; gap: .45rem; }
+.opcoes--tres { grid-template-columns: repeat(3, 1fr); }
+.opcoes--tres .opcao span { font-size: .76rem; padding: .58rem .35rem; }
 .opcao { position: relative; display: block; cursor: pointer; }
 .opcao input { position: absolute; opacity: 0; width: 1px; height: 1px; }
-.interruptor {
+.interruptor-legado {
   display: grid;
   grid-template-columns: 1fr auto;
   align-items: center;
@@ -566,6 +568,13 @@ input[type="date"]:focus { outline: 2px solid var(--vermelho); outline-offset: 1
   margin: 0 0 .8rem;
 }
 .resultado__frase { font-size: .98rem; line-height: 1.5; margin: 0 0 .7rem; max-width: 58ch; }
+.resultado__comparacao {
+  font-size: .84rem;
+  line-height: 1.45;
+  margin: 0 0 .7rem;
+  color: rgba(43, 46, 51, .78);
+}
+
 .resultado__nominal {
   font-size: .86rem;
   line-height: 1.45;

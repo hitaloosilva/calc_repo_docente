@@ -147,11 +147,11 @@
     return D.niveis[tit].length - 1;
   }
 
-  /* teto efetivo: doutorado vai até o C4 se o docente não for Titular;
-     RSC III nunca abre o Titular (mesma RT, requisito de classe diferente) */
-  function topoEfetivo(tit, titular, semTitular) {
+  /* teto efetivo: só o doutorado alcança o Titular, e só se a conta incluir a
+     promoção (já sou / pretendo). RSC III para no C4 como qualquer titulação. */
+  function topoEfetivo(tit, incluirTitular) {
     var t = topoDe(tit);
-    if (tit === 'doutorado' && (!titular || semTitular)) return Math.min(t, t - 1);
+    if (tit === 'doutorado' && !incluirTitular) return Math.min(t, t - 1);
     return t;
   }
 
@@ -180,7 +180,7 @@
 
   function simular(cfg) {
     var niveis = niveisCanon();
-    var topFinal = topoEfetivo(cfg.titulacao, cfg.titular, cfg.semTitular);
+    var topFinal = topoEfetivo(cfg.titulacao, cfg.incluirTitular);
     var base = Math.min(cfg.inicioNivel || 0, topFinal);
     var inicio = cfg.aceleracao;
     var eventos = cfg.eventos.slice(0, topFinal - base);
@@ -188,6 +188,9 @@
 
     var intersticioInicial = intersticioDe(inicio);
     var atraso = Math.round(intersticioInicial / 2);   // metade do interstício zerada
+    if (cfg.dataTitular && cfg.incluirTitular && eventos.length === topFinal - base) {
+      eventos[eventos.length - 1] = new Date(cfg.dataTitular.getTime());
+    }
     var eventosCorrigidos = eventos.map(function (d) { return somarMeses(d, -atraso); });
 
     var fimReal = eventos.length ? eventos[eventos.length - 1] : inicio;
@@ -296,9 +299,10 @@
     var escolha = tit ? tit.value : 'doutorado';
     var semTitular = (escolha === 'rsc3');
     var titulacao = semTitular ? 'doutorado' : escolha;   // mesma tabela de RT
-    var titularEl = form.querySelector('#titular');
-    var titular = titularEl ? titularEl.checked : true;
-    var topFinal = topoEfetivo(titulacao, titular, semTitular);
+    var titEl = form.querySelector('input[name="titularidade"]:checked');
+    var titularidade = semTitular ? 'nao' : (titEl ? titEl.value : 'ja');
+    var incluirTitular = titularidade !== 'nao';
+    var topFinal = topoEfetivo(titulacao, incluirTitular);
 
     var entrada = null, aceleracao = null, inicioNivel = Math.min(4, topFinal), datasTitulo = {};
 
@@ -341,11 +345,13 @@
       titulacao: titulacao,
       escolha: escolha,
       semTitular: semTitular,
-      titular: titular,
+      titularidade: titularidade,
+      incluirTitular: incluirTitular,
       regime: reg ? reg.value : 'de',
       entrada: entrada,
       aceleracao: aceleracao,
       inicioNivel: inicioNivel,
+      dataTitular: parseData((form.querySelector('#data-titular') || {}).value),
       datasTitulo: datasTitulo,
       eventos: eventos,
       usouAjuste: usados > 0
@@ -435,16 +441,19 @@
     var perfil = perfilAtual();
     var baseCfg = {
       titulacao: perfil.titulacao,
-      titular: perfil.titular,
-      semTitular: perfil.semTitular,
+      incluirTitular: perfil.incluirTitular,
       regime: perfil.regime,
       inicioNivel: perfil.inicioNivel,
       aceleracao: perfil.aceleracao,
       datasTitulo: perfil.datasTitulo,
+      dataTitular: perfil.dataTitular,
       eventos: perfil.eventos
     };
     var sNominal = simular(Object.assign({}, baseCfg, { constante: false }));
     var s = simular(Object.assign({}, baseCfg, { constante: true }));
+    var sSemTitular = perfil.incluirTitular && perfil.titulacao === 'doutorado'
+      ? simular(Object.assign({}, baseCfg, { constante: true, incluirTitular: false, dataTitular: null }))
+      : null;
 
     var resumo = 'Calculei minha perda com o reposicionamento docente: ' + R(s.total) + ' até o fim da carreira.';
     var link = 'https://wa.me/?text=' + encodeURIComponent(resumo + ' Faça a sua conta: ' + location.href.split('#')[0] + '#calculadora');
@@ -463,6 +472,10 @@
         '<p class="resultado__rotulo">Perda estimada até o topo da carreira</p>' +
         '<p class="resultado__total">' + R(s.total) + '</p>' +
         '<p class="resultado__frase">' + frases(perfil, s) + '</p>' +
+        (sSemTitular
+          ? '<p class="resultado__comparacao">Sem contar a promoção a Titular, a conta fica em <strong>' +
+            R(sSemTitular.total) + '</strong> (até o C4).</p>'
+          : '') +
         (Math.abs(sNominal.total - s.total) >= 1
           ? '<div class="resultado__nominal">' +
               '<p class="resultado__nominal-titulo">Com a tabela vigente em cada mês</p>' +
@@ -544,7 +557,15 @@
   function atualizarTitular() {
     var campo = document.getElementById('campo-titular');
     var tit = form.querySelector('input[name="titulacao"]:checked');
-    if (campo) campo.hidden = !tit || tit.value !== 'doutorado';
+    var ehDoutorado = tit && tit.value === 'doutorado';
+    if (campo) campo.hidden = !ehDoutorado;
+
+    var modoEl = form.querySelector('input[name="modo"]:checked');
+    var avancado = modoEl && modoEl.value === 'avancado';
+    var titEl = form.querySelector('input[name="titularidade"]:checked');
+    var jaTitular = titEl && titEl.value === 'ja';
+    var campoData = document.getElementById('campo-data-titular');
+    if (campoData) campoData.hidden = !(ehDoutorado && avancado && jaTitular);
   }
 
   function aplicarModo() {
@@ -558,7 +579,8 @@
 
   form.addEventListener('change', function (e) {
     if (e.target && e.target.name === 'modo') aplicarModo();
-    if (e.target && (e.target.name === 'titulacao' || e.target.id === 'titular')) atualizarTitular();
+    if (e.target && (e.target.name === 'titulacao' || e.target.name === 'titularidade' ||
+        e.target.name === 'modo')) atualizarTitular();
     if (e.target && (e.target.id === 'aceleracao' || e.target.name === 'titulacao' ||
         e.target.id === 'nivelInicio')) desenharAjustes();
     render();

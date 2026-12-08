@@ -28,7 +28,17 @@ A **RSC** (Retribuição por Saberes e Competências) dá a mesma retribuição 
 | Especialização | RSC I | C4 |
 | Graduação | — | C4 |
 
-A distinção que importa de fato é a do topo: **RSC III e doutorado pagam o mesmo, mas só o doutorado pode chegar ao Titular**. Por isso o formulário separa as duas opções — a de RSC III não mostra o campo de Titular.
+A distinção que importa de fato é a do topo: **RSC III e doutorado pagam o mesmo, mas só o doutorado pode chegar ao Titular**. Por isso o formulário separa as duas opções — a de RSC III não mostra a pergunta sobre o Titular.
+
+### A pergunta sobre o Titular
+
+Para quem tem doutorado (ou RSC III sem doutorado, que já para no C4), o formulário pergunta:
+
+- **Já sou Titular** — a promoção entra na conta e, no modo avançado, você informa a data em que foi efetivada;
+- **Pretendo me tornar** — a promoção entra no fim da projeção, no interstício previsto;
+- **Não pretendo** — a carreira encerra no C4.
+
+As duas primeiras incluem o degrau C4 → Titular no total. Sempre que ele estiver incluído, o resultado mostra também **quanto ficaria sem essa promoção** (R$ 124.723,33 no caso do doutorado em DE), para a escolha não esconder número nenhum.
 
 ### Quando o título foi obtido
 
