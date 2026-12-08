@@ -21,6 +21,15 @@
 
   var MESES_CURTOS = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
 
+  /* nomenclatura dos níveis: 'atual' (B1, C1…) ou 'antiga' (D301, D401…) */
+  var CODIGOS_ANTIGOS = Array.isArray(D.niveis_antigos) ? D.niveis_antigos : null;
+  var NOMENCLATURA = 'atual';
+
+  function rotuloNivel(idx, niveis) {
+    if (NOMENCLATURA === 'antiga' && CODIGOS_ANTIGOS && CODIGOS_ANTIGOS[idx]) return CODIGOS_ANTIGOS[idx];
+    return niveis[idx];
+  }
+
   function esc(s) {
     return String(s).replace(/[&<>"']/g, function (c) {
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
@@ -247,8 +256,8 @@
       var ref = valorDoNivel(cfg, titTransicao, k + 1, chaveTrans, constante);
       var dif = mesesPor[k] ? somaPor[k] / mesesPor[k] : (ref - ifpe);
       linhas.push({
-        de: niveis[k],
-        para: niveis[k + 1],
+        de: rotuloNivel(k, niveis),
+        para: rotuloNivel(k + 1, niveis),
         ifpe: ifpe,
         ref: ref,
         dif: dif,
@@ -374,8 +383,13 @@
       var fimIdeal = idx < s.eventosCorrigidos.length ? s.eventosCorrigidos[idx].getTime() : fim;
       var larguraReal = Math.max(0, ((fimReal - iniReal) / total) * 100);
       var larguraIdeal = Math.max(0, ((fimIdeal - iniIdeal) / total) * 100);
-      var nivel = s.serie.niveis[i];
-      var rotulo = (larguraReal < 9 || larguraIdeal < 9) && nivel.length > 3 ? nivel.slice(0, 3) + '.' : nivel;
+      var nivel = rotuloNivel(i, s.serie.niveis);
+      var curto = (larguraReal < 9 || larguraIdeal < 9);
+      var rotulo = nivel;
+      if (curto) {
+        if (nivel === 'Titular') rotulo = 'Tit.';
+        else if (nivel.length > 4) rotulo = nivel.slice(0, 4);
+      }
       var curtoR = larguraReal < 9 ? ' lt__bloco--curto' : '';
       var curtoI = larguraIdeal < 9 ? ' lt__bloco--curto' : '';
 
@@ -422,11 +436,11 @@
   function frases(perfil, s) {
     var partes = [];
     if (s.difAgora > 0) {
-      partes.push('Você está no <strong>' + esc(s.nivelAtual) + '</strong>; com o tempo já cumprido contado, ' +
-        'estaria no <strong>' + esc(s.nivelDevido) + '</strong>. A diferença hoje é de <strong>' +
+      partes.push('Você está no <strong>' + esc(rotuloNivel(s.idxAtual, s.serie.niveis)) + '</strong>; com o tempo já cumprido contado, ' +
+        'estaria no <strong>' + esc(rotuloNivel(s.idxDevido, s.serie.niveis)) + '</strong>. A diferença hoje é de <strong>' +
         R(s.difAgora) + '</strong> por mês.');
     } else if (s.total > 0) {
-      partes.push('Hoje você está no <strong>' + esc(s.nivelAtual) + '</strong>, o mesmo nível da trajetória corrigida — ' +
+      partes.push('Hoje você está no <strong>' + esc(rotuloNivel(s.idxAtual, s.serie.niveis)) + '</strong>, o mesmo nível da trajetória corrigida — ' +
         'a diferença volta no degrau seguinte.');
     } else {
       partes.push('Com esses dados ainda não há defasagem entre as duas trajetórias.');
@@ -507,6 +521,14 @@
 
       blocoTimeline(s) +
 
+      '<div class="nomenclatura">' +
+        '<span class="nomenclatura__rotulo">Códigos dos níveis</span>' +
+        '<div class="nomenclatura__opcoes">' +
+          '<button type="button" class="nomenclatura__btn' + (NOMENCLATURA === 'atual' ? ' is-ativo' : '') + '" data-nom="atual">B1 – C4</button>' +
+          '<button type="button" class="nomenclatura__btn' + (NOMENCLATURA === 'antiga' ? ' is-ativo' : '') + '" data-nom="antiga">D301 – D404</button>' +
+        '</div>' +
+      '</div>' +
+
       '<div class="tabela-wrap tabela-wrap--dinamica">' +
         '<table class="tabela tabela--compacta">' +
           '<caption class="sr-only">Perda por degrau</caption>' +
@@ -576,6 +598,13 @@
     if (simples) simples.hidden = modo !== 'simples';
     if (avancado) avancado.hidden = modo !== 'avancado';
   }
+
+  saida.addEventListener('click', function (e) {
+    var btn = e.target.closest('.nomenclatura__btn');
+    if (!btn) return;
+    NOMENCLATURA = btn.getAttribute('data-nom');
+    render();
+  });
 
   form.addEventListener('change', function (e) {
     if (e.target && e.target.name === 'modo') aplicarModo();

@@ -726,6 +726,7 @@ input[type="date"]:focus { outline: 2px solid var(--vermelho); outline-offset: 1
 }
 
 /* --------------------------------------------------------------------- tabela */
+.nomenclatura + .tabela-wrap { border-top: 1px solid var(--borda); }
 .tabela-wrap {
   overflow-x: auto;
   border: 1px solid var(--borda);
@@ -733,6 +734,39 @@ input[type="date"]:focus { outline: 2px solid var(--vermelho); outline-offset: 1
   color: var(--texto);
 }
 .tabela-wrap--dinamica { border-top: 0; }
+
+.nomenclatura {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .8rem;
+  flex-wrap: wrap;
+  padding: .6rem .8rem;
+  background: var(--branco);
+  border: 1px solid var(--borda);
+  border-top: 0;
+}
+.nomenclatura__rotulo {
+  font-size: .68rem;
+  font-weight: 700;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--texto-fraco);
+}
+.nomenclatura__opcoes { display: flex; gap: .3rem; }
+.nomenclatura__btn {
+  font: inherit;
+  font-size: .76rem;
+  font-weight: 700;
+  padding: .32rem .7rem;
+  border: 1px solid var(--borda-forte);
+  border-radius: 2px;
+  background: var(--branco);
+  color: var(--texto-suave);
+  cursor: pointer;
+}
+.nomenclatura__btn:hover { border-color: var(--vermelho); color: var(--vermelho); }
+.nomenclatura__btn.is-ativo { background: var(--carvao); border-color: var(--carvao); color: #fff; }
 .tabela {
   width: 100%;
   min-width: 460px;

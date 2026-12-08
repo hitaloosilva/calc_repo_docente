@@ -10,6 +10,9 @@ meses_por_degrau: 24         # 24 meses (18 antes de dez/2012)
 meses_de_atraso: 12          # tempo já cumprido que foi zerado
 indice_b1: 4                # posição do B1 na lista de níveis
 
+# Nomenclatura antiga (D I a D IV), na mesma ordem dos níveis
+niveis_antigos: ["D101", "D102", "D201", "D202", "D301", "D302", "D303", "D304", "D401", "D402", "D403", "D404", "Titular"]
+
 niveis:
   doutorado: ["101", "102", "201", "202", "B1", "B2", "B3", "B4", "C1", "C2", "C3", "C4", "Titular"]
   mestrado: ["101", "102", "201", "202", "B1", "B2", "B3", "B4", "C1", "C2", "C3", "C4"]

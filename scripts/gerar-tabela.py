@@ -28,6 +28,10 @@ MESES_DEGRAU = 24                 # progressão a cada 24 meses (18 antes de dez
 MESES_ATRASO = 12                 # tempo já cumprido que foi zerado
 
 NIVEIS = ["101", "102", "201", "202", "B1", "B2", "B3", "B4", "C1", "C2", "C3", "C4", "Titular"]
+
+# Mesmos níveis nos códigos antigos da carreira (D I a D IV)
+NIVEIS_ANTIGOS = ["D101", "D102", "D201", "D202", "D301", "D302", "D303", "D304",
+                  "D401", "D402", "D403", "D404", "Titular"]
 INDICE_B1 = 4                     # B1 = D III nível 1
 
 # Teto da carreira por titulação: todas as titulações chegam ao C4 (D IV, nível 4);
@@ -143,6 +147,8 @@ def gerar():
     p.append(f"meses_de_atraso: {MESES_ATRASO}          # tempo já cumprido que foi zerado\n")
     p.append(f"indice_b1: {INDICE_B1}                # posição do B1 na lista de níveis\n\n")
 
+    p.append("# Nomenclatura antiga (D I a D IV), na mesma ordem dos níveis\n")
+    p.append("niveis_antigos: [" + ", ".join(f'"{n}"' for n in NIVEIS_ANTIGOS) + "]\n\n")
     p.append("niveis:\n")
     for tit in ROTULOS:
         nomes = NIVEIS[:TOPO[tit]]
