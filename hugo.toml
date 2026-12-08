@@ -14,8 +14,6 @@ disableKinds = ["taxonomy", "term", "RSS"]
   votacaoTexto = "Votação online: 14 e 15 de dezembro"
   campi = "12 campi"
   candidaturas = "16 candidaturas"
-  portalURL = "https://portaldatransparencia.gov.br/"
-  portalBuscaURL = "https://portaldatransparencia.gov.br/busca"
 
 [markup]
   [markup.goldmark]

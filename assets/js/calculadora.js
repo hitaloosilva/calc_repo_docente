@@ -317,42 +317,4 @@
   form.addEventListener('submit', function (e) { e.preventDefault(); render(); });
   render();
 
-  /* Ponto de entrada usado pelo módulo do Portal da Transparência */
-  window.Calculadora = {
-    render: render,
-    perfil: perfilAtual,
-    serie: serie,
-    /* recebe { titulacao, regime } já inferidos do Portal */
-    aplicar: function (dados) {
-      if (!dados) return;
-      var tit = form.querySelector('input[name="titulacao"][value="' + dados.titulacao + '"]');
-      if (tit) tit.checked = true;
-      var reg = form.querySelector('input[name="regime"][value="' + dados.regime + '"]');
-      if (reg) reg.checked = true;
-      var nivelEl = form.querySelector('#nivel');
-      if (nivelEl && typeof dados.nivelIndice === 'number') {
-        nivelEl.value = String(Math.min(dados.nivelIndice, 8));
-      }
-      render();
-      saida.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    },
-    /* comparar remuneração do Portal com a tabela vigente no mês de referência
-       e sugerir titulação/regime/nível */
-    inferir: function (valor, regimePreferido, mesReferencia) {
-      var chave = chaveDeReferencia(mesReferencia);
-      var melhor = null;
-      Object.keys(D.titulacoes).forEach(function (tit) {
-        var regs = regimePreferido ? [regimePreferido] : ['de', 'h40'];
-        regs.forEach(function (reg) {
-          valoresNaData(tit, reg, chave).forEach(function (v, i) {
-            var erro = Math.abs(v - valor) / valor;
-            if (!melhor || erro < melhor.erro) {
-              melhor = { titulacao: tit, regime: reg, indice: i, erro: erro, vigencia: chave };
-            }
-          });
-        });
-      });
-      return melhor;
-    }
-  };
 })();

@@ -11,14 +11,8 @@
   {{ partial "footer.html" . }}
   <script>
     window.CALC_DADOS = {{ .Site.Data.salarios | jsonify | safeJS }};
-    window.PORTAL_CFG = {
-      indice: {{ "servidores.json" | relURL }},
-      portal: {{ .Site.Params.portalURL }},
-      busca: {{ .Site.Params.portalBuscaURL }}
-    };
   </script>
   {{ $js := resources.Get "js/calculadora.js" | minify | fingerprint "sha256" }}
   <script src="{{ $js.RelPermalink }}" integrity="{{ $js.Data.Integrity }}" defer></script>
-  {{ block "scripts" . }}{{ end }}
 </body>
 </html>

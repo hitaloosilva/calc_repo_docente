@@ -446,66 +446,6 @@ section[id] { scroll-margin-top: 84px; }
   cursor: pointer;
 }
 
-/* -------------------------------------------------- busca no Portal da Transparência */
-.busca {
-  background: var(--branco);
-  color: var(--texto);
-  padding: clamp(1.1rem, 2.4vw, 1.5rem);
-  border: 1px solid var(--borda);
-  border-top: 3px solid var(--vermelho);
-  margin-bottom: clamp(1.6rem, 3vw, 2.4rem);
-}
-.busca__titulo {
-  font-family: var(--serif);
-  font-size: 1.18rem;
-  font-weight: 800;
-  line-height: 1.15;
-  margin: 0 0 .25rem;
-  letter-spacing: -.01em;
-}
-.busca__sub { font-size: .84rem; color: var(--texto-fraco); margin: 0 0 .9rem; }
-.busca__campo { display: flex; gap: .5rem; flex-wrap: wrap; }
-.busca__campo input {
-  flex: 1 1 200px;
-  min-width: 0;
-  padding: .72rem .8rem;
-  font: inherit;
-  font-size: .95rem;
-  color: var(--texto);
-  background: var(--creme);
-  border: 1px solid var(--borda-forte);
-  border-radius: var(--raio);
-}
-.busca__campo input:focus { outline: 2px solid var(--vermelho); outline-offset: 1px; }
-.resultados { list-style: none; margin: .8rem 0 0; padding: 0; display: grid; gap: .35rem; }
-.resultado-item {
-  width: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  text-align: left;
-  padding: .6rem .7rem;
-  font: inherit;
-  background: var(--creme);
-  border: 1px solid transparent;
-  border-radius: var(--raio);
-  cursor: pointer;
-  transition: background .12s ease, border-color .12s ease;
-}
-.resultado-item:hover,
-.resultado-item:focus-visible { background: var(--branco); border-color: var(--vermelho); outline: none; }
-.resultado-item__nome { display: block; font-weight: 600; font-size: .92rem; line-height: 1.25; }
-.resultado-item__meta { display: block; font-size: .76rem; color: var(--texto-fraco); }
-.resultado-item__valor {
-  font-variant-numeric: tabular-nums;
-  font-size: .86rem;
-  font-weight: 700;
-  white-space: nowrap;
-}
-.busca__aviso { font-size: .84rem; line-height: 1.45; color: var(--texto-fraco); margin: .7rem 0 0; }
-.busca__aviso--ok { color: var(--texto); background: var(--ouro-claro); padding: .7rem .8rem; border-left: 3px solid var(--ouro-forte); }
-
 /* ------------------------------------------------------------------ resultado */
 .calc__painel { min-width: 0; }
 .resultado { display: block; }

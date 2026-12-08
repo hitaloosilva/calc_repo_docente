@@ -65,20 +65,6 @@ Com mais de uma vigência, cada mês da simulação passa a usar a tabela em vig
 
 Enquanto houver só a tabela de abril/2026, o resultado declara que os valores são **constantes** — sem reajustes, portanto em valores dessa data. Nenhuma tabela histórica é estimada: prefiro declarar a base do que preencher anos com percentual inventado.
 
-## Portal da Transparência
-
-A busca por nome consulta um **índice público de docentes do IFPE** gerado a partir da API do Portal da Transparência (CGU).
-
-Por que não consultar a API direto do navegador: ela exige um **token pessoal** e não libera requisições de outros domínios (CORS). Se o site chamasse a API pelo navegador, seria preciso publicar o token — qualquer pessoa poderia usá-lo. Então a consulta acontece no GitHub Actions, com o token guardado em segredo, e o site lê apenas o JSON resultante.
-
-O índice é atualizado semanalmente e:
-
-- contém **apenas dados já públicos** — nome, cargo, unidade e remuneração bruta;
-- **não** guarda CPF, matrícula ou qualquer identificador pessoal;
-- roda **inteiramente no seu navegador**: o nome digitado não é enviado a nenhum servidor.
-
-Quando há remuneração no índice, a calculadora compara o valor com a tabela e sugere titulação, regime e nível. A sugestão é uma **hipótese**: gratificações, funções comissionadas e outros adicionais podem deslocar o valor. Confira sempre antes de usar.
-
 ## O que esta calculadora não é
 
 - **Não é o seu contracheque.** Não substitui o holerite, a ficha financeira ou o parecer da Progep.

@@ -11,8 +11,6 @@ publicável no **GitHub Pages**.
 
 - **Calculadora** que soma a perda mês a mês, degrau por degrau, do início da
   aceleração até o topo da carreira: perda já acumulada, perda futura e total.
-- **Busca de vínculo** por nome em um índice público de docentes do IFPE gerado a
-  partir da API do **Portal da Transparência** (CGU).
 - Seções explicativas (como funciona a carreira, o atalho até 2024, o que cada
   instituto fez, tabela degrau por degrau), os 16 integrantes da chapa e a
   metodologia com fontes.
@@ -37,11 +35,9 @@ content/metodologia.md        página de metodologia e fontes
 layouts/                      templates (base, home, single, partials)
 assets/css/main.css           sistema visual derivado do material da campanha
 assets/js/calculadora.js      motor de cálculo e renderização do resultado
-assets/js/portal.js           busca no índice de servidores + preenchimento
 scripts/gerar-tabela.py       gera data/salarios.yaml e confere os totais
-scripts/portal-transparencia.mjs  sincroniza o índice com a API da CGU
+scripts/extrair-tabelas-sinasefe.py  extrai as tabelas oficiais dos PDFs do SINASEFE
 .github/workflows/pages.yml   build e deploy no GitHub Pages
-.github/workflows/sincronizar-portal.yml  atualização semanal do índice
 ```
 
 ## Números e procedência
@@ -62,6 +58,15 @@ python3 scripts/gerar-tabela.py   # reescreve data/salarios.yaml e valida
 ```
 
 Especialização e graduação são **estimativas** (marcadas na interface).
+
+### Tabelas por vigência
+
+O cálculo usa, por padrão, a tabela de abril/2026 em toda a carreira (valores
+constantes dessa data). Para usar a tabela vigente em cada mês, preencha
+`VIGENCIAS_ANTERIORES` em `scripts/gerar-tabela.py` — por reajuste (`"fator"`) ou
+com os valores explícitos — e rode `python3 scripts/gerar-tabela.py`. A tabela
+atual é anexada automaticamente no fim da linha do tempo. Nenhum percentual de
+reajuste é presumido pelo projeto.
 
 ### Tabelas por vigência
 

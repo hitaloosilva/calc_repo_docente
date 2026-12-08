@@ -91,19 +91,7 @@
   <div class="wrap">
     <p class="eyebrow">02 · Faça a conta</p>
     <h2 class="h2">Quanto o atraso custa na sua carreira?</h2>
-    <p class="lead">Escolha sua titulação, seu regime e o ano em que a aceleração chegou — ou <strong>busque seu vínculo</strong> pelo índice público do Portal da Transparência. A calculadora soma <strong>degrau por degrau</strong>: o que você já perdeu, o que ainda vai perder e o total até o topo da carreira.</p>
-
-    <div class="busca" id="busca">
-      <p class="busca__titulo">Buscar meu vínculo pelo Portal da Transparência</p>
-      <p class="busca__sub">Nome, cargo e remuneração publicados pela CGU para docentes do IFPE. Sem CPF, sem matrícula e sem cadastro — nada é enviado para fora do seu navegador.</p>
-      <div class="busca__campo">
-        <label class="sr-only" for="busca-nome">Seu nome completo</label>
-        <input id="busca-nome" type="search" placeholder="Digite seu nome completo" autocomplete="off" spellcheck="false" aria-describedby="busca-status">
-        <a class="btn btn--carvao" href="{{ .Site.Params.portalBuscaURL }}" target="_blank" rel="noopener">Abrir o Portal</a>
-      </div>
-      <div id="busca-status" role="status" aria-live="polite"></div>
-      <ul class="resultados" id="busca-resultados"></ul>
-    </div>
+    <p class="lead">Escolha sua titulação, seu regime e o ano em que a aceleração chegou. A calculadora soma <strong>degrau por degrau</strong>: o que você já perdeu, o que ainda vai perder e o total até o topo da carreira.</p>
 
     <div class="calc">
       <form class="form" id="form-calc" novalidate>
@@ -147,7 +135,7 @@
               {{ end }}
             </select>
           </div>
-          <p class="dica">Se você buscou seu vínculo no Portal, este campo é preenchido automaticamente.</p>
+          <p class="dica">Serve para conferir a conta com o seu contracheque: o nível em que você está hoje.</p>
         </div>
 
         <p class="form__nota">A conta considera a tabela de referência de abril/2026, valores brutos, sem descontos. <a href="{{ (site.GetPage "/metodologia").RelPermalink }}">Ver metodologia</a>.</p>
@@ -313,7 +301,3 @@
 </section>
 {{ end }}
 
-{{ define "scripts" }}
-  {{ $portal := resources.Get "js/portal.js" | minify | fingerprint "sha256" }}
-  <script src="{{ $portal.RelPermalink }}" integrity="{{ $portal.Data.Integrity }}" defer></script>
-{{ end }}
