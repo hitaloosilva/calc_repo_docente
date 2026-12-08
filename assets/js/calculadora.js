@@ -47,6 +47,53 @@
   /* quando true, usa a tabela atual em todos os meses (valores constantes) */
   var MODO_CONSTANTE = false;
 
+  /* -------------------------------------------------------------------------
+     Inflação (IPCA mensal do BCB). Constrói um índice de preços acumulado para
+     trazer valores de qualquer mês para o mês de referência (o mais recente).
+     ------------------------------------------------------------------------- */
+  var INFL = (window.INFLACAO && window.INFLACAO.meses) ? window.INFLACAO.meses : null;
+  var INDICE = null;
+  var CHAVES_INFL = null;
+
+  function montaIndice() {
+    if (INDICE || !INFL) return;
+    INDICE = {};
+    var acc = 1;
+    CHAVES_INFL = Object.keys(INFL).sort();
+    for (var i = 0; i < CHAVES_INFL.length; i++) {
+      var k = CHAVES_INFL[i];
+      acc *= 1 + (Number(INFL[k].ipca) || 0) / 100;
+      INDICE[k] = acc;
+    }
+  }
+
+  /* fator que leva um valor do mês `chave` para o mês de referência */
+  function deflator(chave) {
+    montaIndice();
+    if (!INDICE) return 1;
+    var ref = CHAVES_INFL[CHAVES_INFL.length - 1];
+    if (chave >= ref) return 1;
+    var base = INDICE[chave];
+    if (!base) {
+      // mês anterior ao início da série: usa o primeiro disponível
+      base = INDICE[CHAVES_INFL[0]];
+      if (chave < CHAVES_INFL[0]) return INDICE[ref] / base;
+    }
+    return INDICE[ref] / base;
+  }
+
+  function rotuloMes(chave) {
+    if (!chave) return '';
+    var p = chave.split('-');
+    var nomes = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
+    return nomes[Number(p[1]) - 1] + '/' + p[0];
+  }
+
+  function mesReferenciaInflacao() {
+    montaIndice();
+    return CHAVES_INFL ? CHAVES_INFL[CHAVES_INFL.length - 1] : null;
+  }
+
   function chaveMes(d) {
     var m = d.getMonth() + 1;
     return d.getFullYear() + '-' + (m < 10 ? '0' : '') + m;
@@ -112,7 +159,7 @@
     var nivelAtual = Math.min(Math.floor(meses / MESES), top);
     var nivelDevido = Math.min(Math.floor((meses + ATRASO) / MESES), top);
 
-    var passado = 0, futuro = 0;
+    var passado = 0, futuro = 0, passadoCorrigido = 0;
     var somaPor = [], mesesPor = [];
     for (var i = 0; i < top; i++) { somaPor.push(0); mesesPor.push(0); }
 
@@ -120,11 +167,17 @@
       var eu = Math.min(Math.floor(m / MESES), top);
       var ref = Math.min(Math.floor((m + ATRASO) / MESES), top);
       if (ref === eu) continue;
-      var vMes = valoresNaData(perfil.titulacao, perfil.regime, chaveDeslocada(m - meses));
+      var chaveMesAtual = chaveDeslocada(m - meses);
+      var vMes = valoresNaData(perfil.titulacao, perfil.regime, chaveMesAtual);
       var d = vMes[ref] - vMes[eu];
       somaPor[eu] += d;
       mesesPor[eu] += 1;
-      if (m < meses) passado += d; else futuro += d;
+      if (m < meses) {
+        passado += d;
+        passadoCorrigido += d * deflator(chaveMesAtual);
+      } else {
+        futuro += d;
+      }
     }
 
     var linhas = [];
@@ -157,6 +210,7 @@
       salarioDevido: vHoje[nivelDevido],
       difAgora: vHoje[nivelDevido] - vHoje[nivelAtual],
       passado: passado * k,
+      passadoCorrigido: passadoCorrigido * k,
       futuro: futuro * k,
       total: (passado + futuro) * k,
       linhas: linhas,
@@ -274,8 +328,18 @@
         '<p class="resultado__total">' + R(s.total) + '</p>' +
         '<p class="resultado__frase">' + texto(perfil, s) + '</p>' +
         (Math.abs(sNominal.total - s.total) >= 1
-          ? '<p class="resultado__nominal">Somando com a tabela vigente em cada mês (valores nominais): ' +
-            '<strong>' + R(sNominal.total) + '</strong> — ' + R(sNominal.passado) + ' já perdidos.</p>'
+          ? '<div class="resultado__nominal">' +
+              '<p class="resultado__nominal-titulo">Com a tabela vigente em cada mês</p>' +
+              '<ul class="resultado__nominal-lista">' +
+                '<li><span>Total na carreira</span><strong>' + R(sNominal.total) + '</strong></li>' +
+                '<li><span>Já perdido, em valores da época</span><strong>' + R(sNominal.passado) + '</strong></li>' +
+                (sNominal.passadoCorrigido
+                  ? '<li><span>Já perdido, corrigido pelo IPCA' +
+                    (mesReferenciaInflacao() ? ' até ' + rotuloMes(mesReferenciaInflacao()) : '') +
+                    '</span><strong>' + R(sNominal.passadoCorrigido) + '</strong></li>'
+                  : '') +
+              '</ul>' +
+            '</div>'
           : '') +
         '<p class="resultado__selo">' + esc(s.serie.rotulo) + ' · ' +
           (perfil.regime === 'de' ? 'dedicação exclusiva' : '40 horas') +
@@ -286,9 +350,9 @@
       '</div>' +
 
       '<div class="cards">' +
-        '<div class="card-stat"><span class="card-stat__rot">Já perdido até hoje</span>' +
+        '<div class="card-stat"><span class="card-stat__rot">Já perdido (base abr/2026)</span>' +
           '<span class="card-stat__val">' + R(s.passado) + '</span></div>' +
-        '<div class="card-stat"><span class="card-stat__rot">Ainda vai perder</span>' +
+        '<div class="card-stat"><span class="card-stat__rot">Ainda vai perder (base abr/2026)</span>' +
           '<span class="card-stat__val">' + R(s.futuro) + '</span></div>' +
         '<div class="card-stat"><span class="card-stat__rot">Atraso na carreira</span>' +
           '<span class="card-stat__val">1 ano</span>' +

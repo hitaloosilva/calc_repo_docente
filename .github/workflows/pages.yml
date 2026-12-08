@@ -52,6 +52,9 @@ jobs:
           fi
           echo "base=${BASE%/}/" >> "$GITHUB_OUTPUT"
 
+      - name: Atualizar índices de inflação (BCB)
+        run: python3 scripts/baixar-inflacao.py || echo "::warning::não foi possível atualizar a inflação; usando data/inflacao.yaml"
+
       - name: Build
         run: hugo --minify --gc --baseURL "${{ steps.base.outputs.base }}"
 

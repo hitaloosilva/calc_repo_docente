@@ -11,6 +11,7 @@
   {{ partial "footer.html" . }}
   <script>
     window.CALC_DADOS = {{ .Site.Data.salarios | jsonify | safeJS }};
+    window.INFLACAO = {{ .Site.Data.inflacao | jsonify | safeJS }};
   </script>
   {{ $js := resources.Get "js/calculadora.js" | minify | fingerprint "sha256" }}
   <script src="{{ $js.RelPermalink }}" integrity="{{ $js.Data.Integrity }}" defer></script>

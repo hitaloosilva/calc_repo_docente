@@ -75,6 +75,17 @@ As tabelas oficiais confirmaram a estrutura da remuneração: **total = vencimen
 
 Os valores de abril/2026 conferem com o material da campanha ao centavo (diferenças de arredondamento de até R$ 0,04).
 
+### Correção pela inflação
+
+O valor "já perdido" aparece em duas leituras:
+
+- **valores da época** — o que deixou de entrar no contracheque em cada mês, somado sem correção;
+- **corrigido pelo IPCA** — cada mês trazido para o poder de compra atual.
+
+Os índices vêm do **Banco Central** (SGS 433, IPCA mensal, e SGS 188, INPC), baixados por `scripts/baixar-inflacao.py` e guardados em `data/inflacao.yaml`. O workflow de publicação tenta atualizá-los a cada build; se a rede falhar, usa o último arquivo versionado.
+
+A correção usa o IPCA do mês da perda até o último mês disponível na série. Meses futuros não são corrigidos — a projeção não embute inflação futura, apenas a tabela salarial vigente.
+
 ### Limites
 
 - A carreira é modelada a partir do **B1** (classe DIII, nível 1); as classes de entrada D(I e II) não entram na conta.

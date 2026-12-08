@@ -37,6 +37,8 @@ assets/css/main.css           sistema visual derivado do material da campanha
 assets/js/calculadora.js      motor de cálculo e renderização do resultado
 scripts/gerar-tabela.py       gera data/salarios.yaml e confere os totais
 scripts/extrair-tabelas-sinasefe.py  extrai as tabelas oficiais dos PDFs do SINASEFE
+scripts/baixar-inflacao.py    baixa IPCA/INPC do Banco Central
+data/inflacao.yaml            série mensal de inflação
 .github/workflows/pages.yml   build e deploy no GitHub Pages
 ```
 
@@ -58,6 +60,12 @@ python3 scripts/gerar-tabela.py   # reescreve data/salarios.yaml e valida
 ```
 
 Especialização e graduação são **estimativas** (marcadas na interface).
+
+### Inflação
+
+O "já perdido" é mostrado em valores da época e corrigido pelo **IPCA** (BCB SGS
+433; INPC disponível em SGS 188). A série fica em `data/inflacao.yaml`, gerada por
+`python3 scripts/baixar-inflacao.py` e atualizada no workflow de publicação.
 
 ### Tabelas ao longo do tempo
 
