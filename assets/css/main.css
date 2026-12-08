@@ -409,39 +409,44 @@ form > fieldset.campo:not(:first-child) { margin-top: 1.4rem; }
 .opcoes { display: grid; grid-template-columns: 1fr 1fr; gap: .45rem; }
 .opcao { position: relative; display: block; cursor: pointer; }
 .opcao input { position: absolute; opacity: 0; width: 1px; height: 1px; }
-.opcao--linha { grid-column: 1 / -1; }
-.opcao--linha input {
-  position: absolute;
-  opacity: 0;
-  width: 1px;
-  height: 1px;
-}
-.opcao--linha span {
-  display: flex;
+.interruptor {
+  display: grid;
+  grid-template-columns: 1fr auto;
   align-items: center;
-  gap: .55rem;
-  text-align: left;
-  padding: .7rem .8rem;
+  gap: .9rem;
+  padding: .75rem .85rem;
   background: var(--branco);
-  border: 1px solid var(--borda-forte);
-  color: var(--texto);
+  border: 1px solid var(--borda);
+  border-left: 3px solid var(--vermelho);
+  cursor: pointer;
 }
-.opcao--linha span::before {
-  content: "";
+.interruptor input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.interruptor__texto { display: block; min-width: 0; }
+.interruptor__texto strong { display: block; font-size: .86rem; font-weight: 700; line-height: 1.25; }
+.interruptor__texto small { display: block; font-size: .72rem; line-height: 1.35; color: var(--texto-fraco); margin-top: .15rem; }
+.interruptor__chave {
+  position: relative;
+  width: 42px;
+  height: 24px;
+  border-radius: 999px;
+  background: var(--borda-forte);
+  transition: background .15s ease;
   flex: 0 0 auto;
-  width: 16px;
-  height: 16px;
-  border: 1px solid var(--borda-forte);
+}
+.interruptor__chave::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
   background: var(--branco);
-  border-radius: 2px;
+  transition: transform .15s ease;
 }
-.opcao.opcao--linha input:checked + span { background: var(--branco); border-color: var(--vermelho); color: var(--texto); }
-.opcao.opcao--linha input:checked + span::before {
-  background: var(--vermelho);
-  border-color: var(--vermelho);
-  box-shadow: inset 0 0 0 3px var(--branco);
-}
-.opcao--linha input:focus-visible + span { outline: 2px solid var(--carvao); outline-offset: 2px; }
+.interruptor input:checked ~ .interruptor__chave { background: var(--vermelho); }
+.interruptor input:checked ~ .interruptor__chave::after { transform: translateX(18px); }
+.interruptor input:focus-visible ~ .interruptor__chave { outline: 2px solid var(--carvao); outline-offset: 2px; }
 .campo--titular[hidden] { display: none; }
 
 .opcao small {
@@ -711,7 +716,7 @@ input[type="date"]:focus { outline: 2px solid var(--vermelho); outline-offset: 1
 .tabela-wrap--dinamica { border-top: 0; }
 .tabela {
   width: 100%;
-  min-width: 540px;
+  min-width: 460px;
   border-collapse: collapse;
   font-size: .9rem;
   background: var(--branco);
@@ -765,9 +770,18 @@ input[type="date"]:focus { outline: 2px solid var(--vermelho); outline-offset: 1
 .tabela tbody tr.linha--salto { background: var(--ouro-claro); }
 .tabela .linha--corrente { box-shadow: inset 3px 0 0 var(--vermelho); }
 .tabela .num { text-align: right; font-variant-numeric: tabular-nums; }
-.tabela .datas { white-space: nowrap; font-variant-numeric: tabular-nums; }
-.tabela .datas span { display: block; font-size: .74rem; line-height: 1.35; color: var(--texto-suave); }
-.tabela .datas span + span { color: var(--texto-fraco); }
+.tabela .datas {
+  display: block;
+  margin-top: .2rem;
+  font-size: .7rem;
+  font-weight: 500;
+  line-height: 1.3;
+  color: var(--texto-fraco);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.tabela .datas span { display: block; }
+.tabela .datas span + span { color: var(--texto-suave); }
 .tabela .num--forte { font-weight: 700; }
 .tabela tfoot th,
 .tabela tfoot td {
@@ -784,9 +798,9 @@ input[type="date"]:focus { outline: 2px solid var(--vermelho); outline-offset: 1
 .tabela--compacta { font-size: .84rem; }
 .tabela--compacta tfoot th,
 .tabela--compacta tfoot td { font-size: .95rem; }
-.tabela--compacta thead th { padding: .6rem .6rem; }
+.tabela--compacta thead th { padding: .6rem .5rem; font-size: .66rem; }
 .tabela--compacta td,
-.tabela--compacta th[scope="row"] { padding: .55rem .6rem; }
+.tabela--compacta th[scope="row"] { padding: .55rem .5rem; }
 .tabela--compacta .selo { font-size: .56rem; }
 
 .degrau { display: block; }

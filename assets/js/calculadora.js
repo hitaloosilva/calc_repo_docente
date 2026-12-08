@@ -402,8 +402,8 @@
       var l = s.linhas[i];
       out += '<tr class="' + (l.salto ? 'linha--salto ' : '') + 'linha--' + l.status + '">' +
         '<th scope="row"><span class="degrau">' + esc(l.de) + ' → ' + esc(l.para) + '</span>' +
-        '<span class="selo selo--' + l.status + '">' + rotStatus[l.status] + '</span></th>' +
-        '<td class="datas"><span>' + esc(l.dataReal) + '</span><span>→ ' + esc(l.dataIdeal) + '</span></td>' +
+        '<span class="selo selo--' + l.status + '">' + rotStatus[l.status] + '</span>' +
+        '<span class="datas"><span>' + esc(l.dataReal) + '</span><span>→ ' + esc(l.dataIdeal) + '</span></span></th>' +
         '<td class="num">' + N(l.ifpe) + '</td>' +
         '<td class="num">' + N(l.ref) + '</td>' +
         '<td class="num">' + N(l.dif) + '</td>' +
@@ -498,15 +498,14 @@
         '<table class="tabela tabela--compacta">' +
           '<caption class="sr-only">Perda por degrau</caption>' +
           '<thead><tr>' +
-            '<th scope="col">Degrau</th>' +
-            '<th scope="col">Datas<span>real → corrigida</span></th>' +
+            '<th scope="col">Degrau<span>data real → corrigida</span></th>' +
             '<th scope="col" class="num">No IFPE<span>mensal</span></th>' +
             '<th scope="col" class="num">Corrigido<span>mensal</span></th>' +
             '<th scope="col" class="num">Diferença<span>mensal</span></th>' +
             '<th scope="col" class="num">Perda/ano<span>× 13⅓</span></th>' +
           '</tr></thead>' +
           '<tbody>' + tabelaLinhas(s) + '</tbody>' +
-          '<tfoot><tr><th scope="row">Total na carreira</th><td colspan="4"></td>' +
+          '<tfoot><tr><th scope="row">Total na carreira</th><td colspan="3"></td>' +
           '<td class="num">' + R(s.total) + '</td></tr></tfoot>' +
         '</table>' +
       '</div>' +
