@@ -124,12 +124,16 @@
   }
 
   /* ------------------------------------------------- regime de interstício */
-  /* Lei 12.772/2012: interstício de 24 meses a partir de dezembro/2012.
-     Antes disso, 18 meses — e quem já estava em curso fazia a próxima em 18. */
-  var MUDANCA_INTERSTICIO = new Date(2012, 11, 1);
+  /* Interstício da progressão, configurável em data/salarios.yaml.
+     A regra vale pela data de INÍCIO do interstício: quem começou antes da
+     virada completa em 18 meses, mesmo que a progressão ocorra depois dela. */
+  var INT_CFG = D.intersticio || {};
+  var MUDANCA_INTERSTICIO = INT_CFG.mudanca ? new Date(INT_CFG.mudanca + 'T00:00:00') : new Date(2012, 11, 1);
+  var MESES_ANTIGOS = Number(INT_CFG.meses_antigos || 18);
+  var MESES_NOVOS = Number(INT_CFG.meses_novos || 24);
 
   function intersticioDe(data) {
-    return data < MUDANCA_INTERSTICIO ? 18 : 24;
+    return data < MUDANCA_INTERSTICIO ? MESES_ANTIGOS : MESES_NOVOS;
   }
 
   function montarEventos(aceleracao, top, porTit) {
