@@ -1,14 +1,21 @@
 #!/usr/bin/env python3
 """
-Gera data/salarios.yaml a partir dos valores publicados no material da campanha
-e confere se os três totais divulgados são reproduzidos exatamente.
+Gera data/salarios.yaml a partir das tabelas oficiais do SINASEFE e confere se
+os totais divulgados no material da campanha são reproduzidos.
 
     python3 scripts/gerar-tabela.py
 
-Âncora (tabela de referência de abril/2026, Lei 15.141/2025 — material da
-campanha "Reposicionamento docente", doutorado em dedicação exclusiva).
-Os demais regimes e titulações são derivados proporcionalmente, preservando os
-totais publicados.
+Estrutura da remuneração, confirmada nas tabelas oficiais:
+
+    total = vencimento básico (VB) x (1 + RT)
+
+com RT de 10% (aperfeiçoamento), 20% (especialização), 50% (mestrado) e 115%
+(doutorado) na dedicação exclusiva. No regime de 40 horas o VB é 70% do DE e as
+RTs caem para 7,5%, 15%, 37,5% e 86,25%.
+
+A carreira vai de D I nível 1 (101) até Titular, passando por D II (201/202),
+D III (B1..B4) e D IV (C1..C4). De 2025 em diante as classes de entrada D I e
+D II foram aglutinadas em "D (I e II)" único.
 """
 
 from pathlib import Path
@@ -17,153 +24,90 @@ RAIZ = Path(__file__).resolve().parent.parent
 DESTINO = RAIZ / "data" / "salarios.yaml"
 
 FATOR_ANUAL = 13 + 1 / 3          # 12 salários + 13º + 1/3 de férias
-MESES_DEGRAU = 24                 # progressão a cada 24 meses
+MESES_DEGRAU = 24                 # progressão a cada 24 meses (18 antes de dez/2012)
 MESES_ATRASO = 12                 # tempo já cumprido que foi zerado
 
-# Doutorado · dedicação exclusiva (valores do material da campanha)
-DOUTORADO_DE = [
-    14579.19, 15308.15, 16073.55, 16877.23, 20674.61,
-    21708.34, 22793.76, 23933.44, 26326.81,
-]
+NIVEIS = ["101", "102", "201", "202", "B1", "B2", "B3", "B4", "C1", "C2", "C3", "C4", "Titular"]
+INDICE_B1 = 4                     # B1 = D III nível 1
 
-# Totais divulgados, usados como conferência
+TOPO = {"doutorado": 13, "mestrado": 12, "especializacao": 8, "graduacao": 8}
+ROTULOS = {
+    "doutorado": "RSC III ou Doutorado",
+    "mestrado": "RSC II ou Mestrado",
+    "especializacao": "RSC I ou Especialização",
+    "graduacao": "Graduação",
+}
+
+RT_DE = {"graduacao": 0.00, "especializacao": 0.20, "mestrado": 0.50, "doutorado": 1.15}
+RT_40H = {"graduacao": 0.00, "especializacao": 0.15, "mestrado": 0.375, "doutorado": 0.8625}
+VB_40H_FATOR = 0.70
+
+VIGENCIA_ATUAL = {"vigencia": "2026-04", "rotulo": "abril/2026", "lei": "Lei 15.141/2025"}
+
+# Valores mensais exatos da tabela de abril/2026 para o trecho B1..Titular
+# (doutorado e mestrado). São os que reproduzem os totais do material sem
+# diferença de arredondamento; as classes de entrada são derivadas do VB.
+EXATOS = {
+    ("doutorado", "de"): [14579.19, 15308.15, 16073.55, 16877.23, 20674.61,
+                          21708.34, 22793.76, 23933.44, 26326.81],
+    ("doutorado", "h40"): [8840.76, 9282.80, 9746.94, 10234.29, 12537.00,
+                           13163.85, 13822.05, 14513.14, 15964.47],
+    ("mestrado", "de"): [10171.53, 10680.10, 11214.10, 11774.81, 14424.15,
+                         15145.35, 15902.62, 16697.75],
+    ("mestrado", "h40"): [6167.97, 6476.37, 6800.19, 7140.20, 8746.74,
+                          9184.08, 9643.29, 10125.45],
+}
+
+# Vencimento básico (VB) do docente em DE, por vigência, na ordem
+# 101, 102, 201, 202, B1, B2, B3, B4, C1, C2, C3, C4, Titular.
+# Fontes: SINASEFE — PL 4251/2015 (2015 a 08/2019) e análise da greve de 2024
+# (malhas de jan/2025 e abr/2026). Extração: scripts/extrair-tabelas-sinasefe.py.
+# Em 2025 e 2026, D I e D II aparecem aglutinadas (valor único para 101..202).
+VB_DE = {
+    "2015-05": [4014.00, 4054.14, 4459.55, 4504.15, 4954.56, 5004.11, 5054.15, 5104.69,
+                6222.60, 6232.15, 6342.60, 6454.52, 6684.00],
+    "2016-08": [4234.77, 4278.79, 4697.60, 4744.62, 5227.06, 5278.07, 5335.84, 5388.87,
+                6564.83, 6571.88, 6875.40, 7063.71, 7051.62],
+    "2017-01": [4446.51, 4492.73, 4931.98, 4981.84, 5488.41, 5542.42, 5604.68, 5660.30,
+                6894.30, 6901.79, 7210.52, 7382.53, 7404.20],
+    "2017-08": [4455.22, 4501.51, 4939.44, 4989.37, 5488.42, 5542.43, 5606.83, 5660.31,
+                6909.16, 6890.31, 6043.10, 7410.80, 8119.08],
+    "2018-08": [4463.93, 4510.24, 4948.10, 4998.06, 5488.42, 5542.43, 5606.83, 5660.31,
+                6890.31, 6900.00, 7220.00, 7410.80, 8833.96],
+    "2019-08": [4472.64, 4519.02, 4954.57, 5002.30, 5488.43, 5707.96, 5936.28, 6173.73,
+                7717.17, 8025.86, 8346.89, 8680.76, 9548.84],
+    "2025-01": [6130.35, 6130.35, 6130.35, 6130.35, 6520.80, 6814.24, 7120.88, 7441.32,
+                9190.02, 9603.58, 10035.74, 10487.35, 11536.08],
+    "2026-04": [6397.18, 6397.18, 6397.18, 6397.18, 6781.01, 7120.05, 7476.07, 7849.87,
+                9616.09, 10096.90, 10601.75, 11131.83, 12245.01],
+}
+
+# Totais divulgados no material (doutorado/mestrado, a partir do B1)
 TOTAIS_PUBLICADOS = {
     "doutorado_de": 156634.93,
     "doutorado_40h": 94982.80,
     "mestrado_de": 87016.27,
 }
 
-NIVEIS = {
-    9: ["B1", "B2", "B3", "B4", "C1", "C2", "C3", "C4", "Titular"],
-    8: ["B1", "B2", "B3", "B4", "C1", "C2", "C3", "C4"],
-    4: ["B1", "B2", "B3", "B4"],
-}
-
-FATOR_40H = TOTAIS_PUBLICADOS["doutorado_40h"] / TOTAIS_PUBLICADOS["doutorado_de"]
-FATOR_MESTRADO = TOTAIS_PUBLICADOS["mestrado_de"] / (
-    sum(round(DOUTORADO_DE[i + 1] - DOUTORADO_DE[i], 2) for i in range(7)) * FATOR_ANUAL
-)
-
-# especialização e graduação: estimativas proporcionais (não constam do material)
-FATOR_ESPECIALIZACAO = 0.64
-FATOR_GRADUACAO = 0.60
-
-
-def escalar(base, fator, n):
-    return [round(x * fator, 2) for x in base[:n]]
-
-
-def perda_total(valores):
-    diffs = [round(valores[i + 1] - valores[i], 2) for i in range(len(valores) - 1)]
-    return round(sum(diffs) * FATOR_ANUAL, 2)
-
-
-MATRIZ = {
-    ("doutorado", "de"): escalar(DOUTORADO_DE, 1.0, 9),
-    ("doutorado", "h40"): escalar(DOUTORADO_DE, FATOR_40H, 9),
-    ("mestrado", "de"): escalar(DOUTORADO_DE, FATOR_MESTRADO, 8),
-    ("mestrado", "h40"): escalar(DOUTORADO_DE, FATOR_40H * FATOR_MESTRADO, 8),
-    ("especializacao", "de"): escalar(DOUTORADO_DE, FATOR_ESPECIALIZACAO, 4),
-    ("especializacao", "h40"): escalar(DOUTORADO_DE, FATOR_40H * FATOR_ESPECIALIZACAO, 4),
-    ("graduacao", "de"): escalar(DOUTORADO_DE, FATOR_GRADUACAO, 4),
-    ("graduacao", "h40"): escalar(DOUTORADO_DE, FATOR_40H * FATOR_GRADUACAO, 4),
-}
-
-# Vigências anteriores à tabela atual. Cada item:
-#   {"vigencia": "2013-01", "rotulo": "janeiro/2013", "lei": "Lei 12.772/2012",
-#    "fator": 0.62}                                    # multiplica a tabela atual
-#   {"vigencia": "2020-01", "valores": {...}}          # ou valores explícitos
-# A tabela atual (abril/2026) é sempre anexada no fim, então o histórico cobre
-# toda a carreira. Com a lista vazia, o resultado é o mesmo de antes.
-VIGENCIAS_ANTERIORES = []
-
-VIGENCIA_ATUAL = {"vigencia": "2026-04", "rotulo": "abril/2026", "lei": "Lei 15.141/2025"}
-
-# Vencimento básico (VB) do docente em DE, por vigência, na ordem
-# B1, B2, B3, B4, C1, C2, C3, C4, Titular  (B = classe DIII, C = classe DIV).
-# Fontes: tabelas do SINASEFE (PL 4251/2015, vigências 2015 a 08/2019;
-# análise da greve de 2024, malhas de jan/2025 e abr/2026).
-# Extração: scripts/extrair-tabelas-sinasefe.py + leitura das tabelas em imagem.
-VB_DE = {
-    "2015-05": [4954.56, 5004.11, 5054.15, 5104.69, 6222.60, 6232.15, 6342.60, 6454.52, 6684.00],
-    "2016-08": [5227.06, 5279.34, 5332.13, 5385.45, 6564.84, 6574.92, 6691.44, 6809.52, 7051.62],
-    "2017-01": [5488.41, 5543.30, 5598.73, 5654.72, 6893.09, 6903.66, 7026.02, 7149.99, 7404.20],
-    "2017-08": [5488.42, 5598.19, 5711.25, 5827.73, 7167.78, 7277.73, 7466.31, 7660.25, 8119.08],
-    "2018-08": [5488.42, 5653.08, 5823.77, 6000.73, 7442.47, 7651.79, 7906.60, 8170.51, 8833.96],
-    "2019-08": [5488.43, 5707.96, 5936.28, 6173.73, 7717.17, 8025.86, 8346.89, 8680.76, 9548.84],
-    "2025-01": [6520.80, 6814.24, 7120.88, 7441.32, 9190.02, 9603.58, 10035.74, 10487.35, 11536.08],
-    "2026-04": [6781.01, 7120.05, 7476.07, 7849.87, 9616.09, 10096.90, 10601.75, 11131.83, 12245.01],
-}
-
-# RT sobre o VB (proporções oficiais das tabelas)
-RT_DE = {"graduacao": 0.00, "especializacao": 0.20, "mestrado": 0.50, "doutorado": 1.15}
-RT_40H = {"graduacao": 0.00, "especializacao": 0.15, "mestrado": 0.375, "doutorado": 0.8625}
-VB_40H_FATOR = 0.70
-
-ROTULOS = {
-    "doutorado": "Doutorado",
-    "mestrado": "Mestrado",
-    "especializacao": "Especialização",
-    "graduacao": "Graduação",
-}
-
-CABECALHO = """# Tabela de referência — remuneração bruta mensal (abril/2026, Lei 15.141/2025)
-# Fonte dos valores de docentes com doutorado em dedicação exclusiva:
-#   material da campanha (cards "Reposicionamento docente").
-# Os demais regimes/titulações foram reconstruídos proporcionalmente de modo a
-# preservar exatamente os totais publicados: R$ 94.982,80 (doutorado, 40h) e
-# R$ 87.016,27 (mestrado, DE). Ver /metodologia/.
-#
-# Arquivo gerado por scripts/gerar-tabela.py — não edite à mão.
-"""
-
-
-def lista(valores):
-    return ", ".join(f"{v:.2f}" for v in valores)
-
-
-def tabela_de_vb(vbs, regime):
-    """Converte VB por nível em valores mensais por titulação e regime."""
-    rt = RT_DE if regime == "de" else RT_40H
-    fator = 1.0 if regime == "de" else VB_40H_FATOR
-    out = {}
-    for tit in ROTULOS:
-        n = len(MATRIZ[(tit, regime)])
-        out[tit] = {reg: [round(vbs[i] * fator * (1 + rt[tit]), 2) for i in range(n)]
-                    for reg in ("de", "h40")}
-    return out
-
-
-def montar_historico():
-    """Vigências anteriores (derivadas do VB oficial) + a tabela atual exata."""
-    historico = []
-    for vigencia in sorted(VB_DE):
-        if vigencia == VIGENCIA_ATUAL["vigencia"]:
-            continue
-        vbs = VB_DE[vigencia]
-        valores = {}
-        for tit in ROTULOS:
-            valores[tit] = {}
-            for regime in ("de", "h40"):
-                valores[tit][regime] = tabela_de_vb(vbs, regime)[tit][regime]
-        historico.append({
-            "vigencia": vigencia,
-            "rotulo": rotulo_vigencia(vigencia),
-            "lei": "PL 4251/2015" if vigencia < "2020" else "Acordo de greve 2024",
-            "valores": valores,
-        })
-
-    historico.append({
-        "vigencia": VIGENCIA_ATUAL["vigencia"],
-        "rotulo": VIGENCIA_ATUAL["rotulo"],
-        "lei": VIGENCIA_ATUAL["lei"],
-        "valores": {tit: {reg: MATRIZ[(tit, reg)] for reg in ("de", "h40")} for tit in ROTULOS},
-    })
-    return sorted(historico, key=lambda h: h["vigencia"])
-
-
 MESES = {1: "janeiro", 2: "fevereiro", 3: "março", 4: "abril", 5: "maio", 6: "junho",
          7: "julho", 8: "agosto", 9: "setembro", 10: "outubro", 11: "novembro", 12: "dezembro"}
+
+
+def tabela(vbs, tit, regime, vigencia=None):
+    """Valores mensais da titulação a partir do VB, no regime pedido."""
+    rt = (RT_DE if regime == "de" else RT_40H)[tit]
+    fator = 1.0 if regime == "de" else VB_40H_FATOR
+    valores = [round(vb * fator * (1 + rt), 2) for vb in vbs[:TOPO[tit]]]
+    exatos = EXATOS.get((tit, regime))
+    if exatos and vigencia == VIGENCIA_ATUAL["vigencia"]:
+        valores = valores[:INDICE_B1] + exatos
+    return valores
+
+
+def perda_total(valores, inicio=INDICE_B1):
+    """Soma 13 1/3 x diferença de cada degrau, a partir do B1."""
+    diffs = [round(valores[i + 1] - valores[i], 2) for i in range(inicio, len(valores) - 1)]
+    return round(sum(diffs) * FATOR_ANUAL, 2)
 
 
 def rotulo_vigencia(v):
@@ -171,62 +115,75 @@ def rotulo_vigencia(v):
     return f"{MESES[int(mes)]}/{ano}"
 
 
+def lista(v):
+    return ", ".join(f"{x:.2f}" for x in v)
+
+
 def gerar():
-    partes = [CABECALHO]
-    partes.append(
-        f"fator_anual: {FATOR_ANUAL:.10f}   # 13 1/3: 12 salários + 13º + 1/3 de férias\n"
-    )
-    partes.append(f"meses_por_degrau: {MESES_DEGRAU}         # progressão a cada 24 meses\n")
-    partes.append(f"meses_de_atraso: {MESES_ATRASO}          # tempo já cumprido que foi zerado\n\n")
+    atual = {tit: {reg: tabela(VB_DE[VIGENCIA_ATUAL["vigencia"]], tit, reg, VIGENCIA_ATUAL["vigencia"])
+                   for reg in ("de", "h40")}
+             for tit in ROTULOS}
 
-    partes.append("niveis:\n")
+    p = []
+    p.append("""# Tabela de referência — remuneração bruta mensal
+# Estrutura oficial: total = vencimento básico x (1 + RT), com RT de 10% (aperfeiçoamento),
+# 20% (especialização), 50% (mestrado) e 115% (doutorado) em dedicação exclusiva; no regime
+# de 40 horas o VB é 70% do DE e as RTs são 7,5%, 15%, 37,5% e 86,25%.
+# Fontes: SINASEFE — PL 4251/2015 e análise da greve de 2024 (malhas de 2025 e 2026).
+#
+# Arquivo gerado por scripts/gerar-tabela.py — não edite à mão.
+""")
+    p.append(f"fator_anual: {FATOR_ANUAL:.10f}   # 13 1/3: 12 salários + 13º + 1/3 de férias\n")
+    p.append(f"meses_por_degrau: {MESES_DEGRAU}         # 24 meses (18 antes de dez/2012)\n")
+    p.append(f"meses_de_atraso: {MESES_ATRASO}          # tempo já cumprido que foi zerado\n")
+    p.append(f"indice_b1: {INDICE_B1}                # posição do B1 na lista de níveis\n\n")
+
+    p.append("niveis:\n")
     for tit in ROTULOS:
-        n = len(MATRIZ[(tit, "de")])
-        partes.append(f'  {tit}: [{", ".join(chr(34) + x + chr(34) for x in NIVEIS[n])}]\n')
-    partes.append("\n# `estimado: true` = titulação não detalhada no material da campanha\ntitulacoes:\n")
+        nomes = NIVEIS[:TOPO[tit]]
+        p.append('  ' + tit + ': [' + ", ".join(f'"{n}"' for n in nomes) + ']\n')
 
-    for tit, rotulo in ROTULOS.items():
+    p.append("\ntitulacoes:\n")
+    for tit in ("doutorado", "mestrado", "especializacao", "graduacao"):
         estimado = "false" if tit in ("doutorado", "mestrado") else "true"
-        partes.append(f"  {tit}:\n    rotulo: {rotulo}\n    estimado: {estimado}\n    valores:\n")
+        p.append(f"  {tit}:\n    rotulo: {ROTULOS[tit]}\n    estimado: {estimado}\n    valores:\n")
         for reg in ("de", "h40"):
-            partes.append(f"      {reg}: [{lista(MATRIZ[(tit, reg)])}]\n")
+            p.append(f"      {reg}: [{lista(atual[tit][reg])}]\n")
 
-    partes.append("\n# Totais de perda na carreira (gerados a partir das tabelas acima)\ntotais:\n")
-    for tit in ROTULOS:
-        partes.append(f"  {tit}:\n")
+    p.append("\n# Perda na carreira a partir do B1, com a tabela atual\n")
+    p.append("totais:\n")
+    for tit in ("doutorado", "mestrado", "especializacao", "graduacao"):
+        p.append(f"  {tit}:\n")
         for reg in ("de", "h40"):
-            partes.append(f"    {reg}: {perda_total(MATRIZ[(tit, reg)]):.2f}\n")
+            p.append(f"    {reg}: {perda_total(atual[tit][reg]):.2f}\n")
 
-    partes.append("""
-# Linha do tempo das tabelas salariais (gerada). Termina sempre na tabela atual,
-# que vale a partir da vigência indicada. A calculadora usa, em cada mês da
-# simulação, a tabela vigente naquele mês.
+    p.append("""
+# Linha do tempo das tabelas salariais (gerada). Termina sempre na tabela atual.
+# A calculadora usa, em cada mês da simulação, a tabela vigente naquele mês.
 historico:
 """)
-    for item in montar_historico():
-        partes.append(f"  - vigencia: \"{item['vigencia']}\"\n")
-        partes.append(f"    rotulo: \"{item['rotulo']}\"\n")
-        partes.append(f"    lei: \"{item['lei']}\"\n")
-        partes.append("    valores:\n")
+    for v in sorted(VB_DE):
+        valores = {tit: {reg: tabela(VB_DE[v], tit, reg, v) for reg in ("de", "h40")} for tit in ROTULOS}
+        lei = "PL 4251/2015" if v < "2020" else "Acordo de greve 2024"
+        p.append(f'  - vigencia: "{v}"\n    rotulo: "{rotulo_vigencia(v)}"\n    lei: "{lei}"\n    valores:\n')
         for tit in ROTULOS:
-            partes.append(
-                f"      {tit}: {{ de: [{lista(item['valores'][tit]['de'])}], "
-                f"h40: [{lista(item['valores'][tit]['h40'])}] }}\n"
-            )
-    texto = "".join(partes)
+            p.append(f"      {tit}: {{ de: [{lista(valores[tit]['de'])}], "
+                     f"h40: [{lista(valores[tit]['h40'])}] }}\n")
+
+    texto = "".join(p)
     DESTINO.parent.mkdir(parents=True, exist_ok=True)
     DESTINO.write_text(texto, encoding="utf-8")
-    return texto
+    return atual
 
 
-def conferir():
+def conferir(atual):
     ok = True
+    print("Conferência dos totais publicados (a partir do B1):")
     calculado = {
-        "doutorado_de": perda_total(MATRIZ[("doutorado", "de")]),
-        "doutorado_40h": perda_total(MATRIZ[("doutorado", "h40")]),
-        "mestrado_de": perda_total(MATRIZ[("mestrado", "de")]),
+        "doutorado_de": perda_total(atual["doutorado"]["de"]),
+        "doutorado_40h": perda_total(atual["doutorado"]["h40"]),
+        "mestrado_de": perda_total(atual["mestrado"]["de"]),
     }
-    print("Conferência dos totais publicados:")
     for chave, publicado in TOTAIS_PUBLICADOS.items():
         obtido = calculado[chave]
         status = "ok" if abs(obtido - publicado) <= 0.01 else "DIVERGENTE"
@@ -234,19 +191,19 @@ def conferir():
             ok = False
         print(f"  {chave:<15} publicado R$ {publicado:>12,.2f} | calculado R$ {obtido:>12,.2f}  [{status}]")
 
-    # checagens de sanidade
-    for (tit, reg), valores in MATRIZ.items():
-        assert all(valores[i + 1] > valores[i] for i in range(len(valores) - 1)), \
-            f"tabela não monotônica: {tit}/{reg}"
-    assert len(MATRIZ[("doutorado", "de")]) == 9, "doutorado deve ir até Titular"
-    assert len(MATRIZ[("mestrado", "de")]) == 8, "mestrado deve parar no C4"
+    for tit, regs in atual.items():
+        for reg, valores in regs.items():
+            assert all(valores[i] <= valores[i + 1] for i in range(len(valores) - 1)), \
+                f"tabela não monotônica: {tit}/{reg}"
+    assert len(atual["doutorado"]["de"]) == 13, "doutorado deve ir até Titular"
+    assert len(atual["mestrado"]["de"]) == 12, "mestrado deve parar no C4"
     print("Sanidade: tabelas monotônicas, topos corretos.")
     return ok
 
 
 if __name__ == "__main__":
-    texto = gerar()
-    print(f"Gerado {DESTINO} ({len(texto)} bytes, {texto.count(chr(10))} linhas).\n")
-    if not conferir():
+    tabela_atual = gerar()
+    print(f"Gerado {DESTINO}\n")
+    if not conferir(tabela_atual):
         raise SystemExit("Os totais não conferem com o material publicado.")
     print("\nTudo certo.")

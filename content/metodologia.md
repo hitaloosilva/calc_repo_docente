@@ -102,7 +102,9 @@ A correção usa o IPCA do mês da perda até o último mês disponível na sér
 
 ### Limites
 
-- A carreira é modelada a partir do **B1** (classe D III, nível 1). Quem foi acelerado para as **classes de entrada D I/D II** (o caso "101 → 201", por exemplo, de quem acelerou com RSC I) **não é representado** — falta definir como tratar a aglutinação de D I e D II na malha de 2025.
+- A carreira vai do **101 ao Titular**, e cabe ao usuário indicar em que nível ficou após a aceleração (o padrão é o B1; quem acelerou com RSC I muitas vezes foi para o 201).
+- **Topo por titulação** (premissa): doutorado chega ao Titular, mestrado para no C4, RSC I e graduação param no B4. Se a regra for outra, os totais por titulação mudam.
+- Depois de 2025 as classes **D I e D II foram aglutinadas** num nível único — por isso, nessa malha, 201 e 202 têm o mesmo valor. Como o reposicionamento é um problema anterior a 2025, o efeito prático fica no histórico.
 - A promoção entre classes e a progressão entre níveis são tratadas com o mesmo interstício; se as regras de promoção tiverem prazo próprio, é preciso ajustar.
 - Não há tabela para **2013–2014** nos documentos usados (o acordo de 2012 está digitalizado como imagem); meses anteriores a maio/2015 usam a malha de 2015.
 - Entre agosto/2019 e janeiro/2025 não há malha intermediária nos documentos: esses meses usam a tabela de 08/2019.

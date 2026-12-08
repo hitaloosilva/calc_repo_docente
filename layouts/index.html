@@ -124,6 +124,19 @@
           <p class="dica">O dia em que a promoção foi efetivada (não o mês em que você passou a ter o título).</p>
         </div>
 
+        <div class="campo">
+          <label class="campo__rotulo" for="nivelInicio">Nível em que você ficou após a aceleração</label>
+          <div class="select-wrapper">
+            <select id="nivelInicio" name="nivelInicio">
+              {{ $niveis := slice "101" "102" "201" "202" "B1" "B2" "B3" "B4" "C1" "C2" "C3" "C4" "Titular" }}
+              {{ range $i, $n := $niveis }}
+                <option value="{{ $i }}"{{ if eq $i 4 }} selected{{ end }}>{{ $n }}</option>
+              {{ end }}
+            </select>
+          </div>
+          <p class="dica">Quem acelerou com RSC I costuma ter ido do 101 para o 201; quem foi para o B1 mantém o padrão.</p>
+        </div>
+
         <details class="ajustes" id="ajustes">
           <summary>As progressões seguintes saíram no prazo? Ajustar datas</summary>
           <p class="dica">Por padrão, cada progressão acontece no interstício legal (24 meses; 18 meses até dezembro de 2012). Se a sua só foi solicitada depois, informe a data real de cada uma.</p>

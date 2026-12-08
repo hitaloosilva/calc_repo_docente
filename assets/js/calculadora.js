@@ -137,8 +137,9 @@
   function simular(cfg) {
     var s = serie(cfg.titulacao, cfg.regime);
     var top = s.valores.length - 1;
+    var base = Math.min(cfg.inicioNivel || 0, top);
     var inicio = cfg.aceleracao;
-    var eventos = cfg.eventos.slice(0, top);
+    var eventos = cfg.eventos.slice(0, top - base);
     var constante = !!cfg.constante;
 
     var intersticioInicial = intersticioDe(inicio);
@@ -160,7 +161,7 @@
     var nivelDe = function (datas, quando) {
       var n = 0;
       for (var i = 0; i < datas.length; i++) if (datas[i] <= quando) n = i + 1;
-      return Math.min(n, top);
+      return Math.min(base + n, top);
     };
 
     var amostras = [];
@@ -192,8 +193,10 @@
     var vHoje = valoresNaData(cfg.titulacao, cfg.regime, chaveDe(hoje), constante);
 
     var linhas = [];
-    for (var k = 0; k < top; k++) {
-      var vRef = valoresNaData(cfg.titulacao, cfg.regime, chaveDe(eventosCorrigidos[k]), constante);
+    for (var k = base; k < top; k++) {
+      var ev = eventos[k - base];
+      var evCorr = eventosCorrigidos[k - base];
+      var vRef = valoresNaData(cfg.titulacao, cfg.regime, chaveDe(evCorr), constante);
       var dif = mesesPor[k] ? somaPor[k] / mesesPor[k] : (vRef[k + 1] - vRef[k]);
       linhas.push({
         de: s.niveis[k],
@@ -203,8 +206,8 @@
         dif: dif,
         ano: dif * F,
         salto: (s.niveis[k] === 'B4' || s.niveis[k] === 'C4'),
-        dataReal: eventos[k] ? dataCurta(eventos[k]) : '—',
-        dataIdeal: eventosCorrigidos[k] ? dataCurta(eventosCorrigidos[k]) : '—',
+        dataReal: ev ? dataCurta(ev) : '—',
+        dataIdeal: evCorr ? dataCurta(evCorr) : '—',
         status: k < hojeNivelReal ? 'passado' : (k === hojeNivelReal ? 'corrente' : 'futuro')
       });
     }
@@ -213,6 +216,7 @@
     return {
       serie: s,
       top: top,
+      inicioNivel: base,
       meses: totalMeses,
       atraso: atraso,
       intersticio: intersticioInicial,
@@ -247,12 +251,15 @@
     var aceleracao = parseData(form.querySelector('#aceleracao').value);
     if (!aceleracao) aceleracao = new Date(2019, 6, 1);
 
-    var top = D.niveis[tit ? tit.value : 'doutorado'].length - 1;
-    var padrao = montarEventos(aceleracao, top);
+    var niveisTit = D.niveis[tit ? tit.value : 'doutorado'];
+    var top = niveisTit.length - 1;
+    var inicioEl = form.querySelector('#nivelInicio');
+    var inicioNivel = inicioEl ? Math.min(Number(inicioEl.value) || 0, top) : Math.min(4, top);
+    var padrao = montarEventos(aceleracao, top - inicioNivel);
     var eventos = padrao.slice();
     var campos = form.querySelectorAll('.ajuste-data');
     var usados = 0;
-    for (var i = 0; i < top; i++) {
+    for (var i = 0; i < eventos.length; i++) {
       var campo = campos[i];
       var d = campo ? parseData(campo.value) : null;
       if (d && Math.abs(d - padrao[i]) > 12 * 3600 * 1000) {
@@ -270,6 +277,7 @@
       regime: reg ? reg.value : 'de',
       entrada: entrada,
       aceleracao: aceleracao,
+      inicioNivel: inicioNivel,
       eventos: eventos,
       usouAjuste: usados > 0
     };
@@ -284,10 +292,11 @@
 
     var real = '', ideal = '';
     var iniReal = inicio, iniIdeal = inicio;
-    for (var i = 0; i <= s.top; i++) {
-      var fimReal = i < s.top ? s.eventos[i].getTime() : fim;
-      var fimIdeal = i < s.top ? s.eventosCorrigidos[i].getTime() : fim;
-      if (i === s.top) { fimReal = fim; fimIdeal = fim; }
+    var base = Math.min(s.inicioNivel || 0, s.top);
+    for (var i = base; i <= s.top; i++) {
+      var idx = i - base;
+      var fimReal = idx < s.eventos.length ? s.eventos[idx].getTime() : fim;
+      var fimIdeal = idx < s.eventosCorrigidos.length ? s.eventosCorrigidos[idx].getTime() : fim;
       var larguraReal = Math.max(0, ((fimReal - iniReal) / total) * 100);
       var larguraIdeal = Math.max(0, ((fimIdeal - iniIdeal) / total) * 100);
       var nivel = s.serie.niveis[i];
@@ -355,8 +364,8 @@
   /* ---------------------------------------------------------------- render */
   function render() {
     var perfil = perfilAtual();
-    var sNominal = simular({ titulacao: perfil.titulacao, regime: perfil.regime, aceleracao: perfil.aceleracao, eventos: perfil.eventos, constante: false });
-    var s = simular({ titulacao: perfil.titulacao, regime: perfil.regime, aceleracao: perfil.aceleracao, eventos: perfil.eventos, constante: true });
+    var sNominal = simular({ titulacao: perfil.titulacao, regime: perfil.regime, inicioNivel: perfil.inicioNivel, aceleracao: perfil.aceleracao, eventos: perfil.eventos, constante: false });
+    var s = simular({ titulacao: perfil.titulacao, regime: perfil.regime, inicioNivel: perfil.inicioNivel, aceleracao: perfil.aceleracao, eventos: perfil.eventos, constante: true });
 
     var resumo = 'Calculei minha perda com o reposicionamento docente: ' + R(s.total) + ' até o fim da carreira.';
     var link = 'https://wa.me/?text=' + encodeURIComponent(resumo + ' Faça a sua conta: ' + location.href.split('#')[0] + '#calculadora');
@@ -435,10 +444,15 @@
     var tit = form.querySelector('input[name="titulacao"]:checked');
     var s = serie(tit ? tit.value : 'doutorado', 'de');
     var aceleracao = parseData(form.querySelector('#aceleracao').value) || new Date(2019, 6, 1);
-    var eventos = montarEventos(aceleracao, s.valores.length - 1);
+    var top = s.valores.length - 1;
+    var inicioEl = form.querySelector('#nivelInicio');
+    var base = inicioEl ? Math.min(Number(inicioEl.value), top) : Math.min(4, top);
+    var eventos = montarEventos(aceleracao, top - base);
     var html = '';
     for (var i = 0; i < eventos.length; i++) {
-      html += '<label class="ajuste"><span>' + esc(s.niveis[i]) + ' → ' + esc(s.niveis[i + 1]) + '</span>' +
+      var de = s.niveis[base + i];
+      var para = s.niveis[base + i + 1];
+      html += '<label class="ajuste"><span>' + esc(de) + ' → ' + esc(para) + '</span>' +
         '<input type="date" class="ajuste-data" data-i="' + i + '" value="' +
         eventos[i].toISOString().slice(0, 10) + '"></label>';
     }
@@ -446,7 +460,8 @@
   }
 
   form.addEventListener('change', function (e) {
-    if (e.target && (e.target.id === 'aceleracao' || e.target.name === 'titulacao')) desenharAjustes();
+    if (e.target && (e.target.id === 'aceleracao' || e.target.name === 'titulacao' ||
+        e.target.id === 'nivelInicio')) desenharAjustes();
     render();
   });
   form.addEventListener('submit', function (e) { e.preventDefault(); render(); });
