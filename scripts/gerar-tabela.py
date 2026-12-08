@@ -30,12 +30,12 @@ MESES_ATRASO = 12                 # tempo já cumprido que foi zerado
 NIVEIS = ["101", "102", "201", "202", "B1", "B2", "B3", "B4", "C1", "C2", "C3", "C4", "Titular"]
 INDICE_B1 = 4                     # B1 = D III nível 1
 
-# Teto da carreira por titulação: todas as titulações chegam ao C1 (D IV, nível 1);
+# Teto da carreira por titulação: todas as titulações chegam ao C4 (D IV, nível 4);
 # só o doutorado passa disso, indo até o Titular — e ainda assim o RSC III não
 # concede o Titular por si: a promoção à classe Titular tem requisito próprio.
-INDICE_C1 = 8
-TOPO = {"doutorado": 13, "mestrado": INDICE_C1 + 1, "especializacao": INDICE_C1 + 1,
-        "graduacao": INDICE_C1 + 1}
+INDICE_C4 = 11
+TOPO = {"doutorado": 13, "mestrado": INDICE_C4 + 1, "especializacao": INDICE_C4 + 1,
+        "graduacao": INDICE_C4 + 1}
 ROTULOS = {
     "doutorado": "RSC III ou Doutorado",
     "mestrado": "RSC II ou Mestrado",
@@ -87,13 +87,12 @@ VB_DE = {
                 9616.09, 10096.90, 10601.75, 11131.83, 12245.01],
 }
 
-# Totais divulgados no material. O de mestrado foi calculado do B1 até o C4;
-# com o teto oficial (até o C1), o valor muda — ver a conferência.
+# Totais divulgados no material (a partir do B1)
 TOTAIS_PUBLICADOS = {
     "doutorado_de": 156634.93,
     "doutorado_40h": 94982.80,
+    "mestrado_de": 87016.27,
 }
-TOTAL_MESTRADO_MATERIAL = 87016.27   # calculado do B1 até o C4
 
 MESES = {1: "janeiro", 2: "fevereiro", 3: "março", 4: "abril", 5: "maio", 6: "junho",
          7: "julho", 8: "agosto", 9: "setembro", 10: "outubro", 11: "novembro", 12: "dezembro"}
@@ -188,6 +187,7 @@ def conferir(atual):
     calculado = {
         "doutorado_de": perda_total(atual["doutorado"]["de"]),
         "doutorado_40h": perda_total(atual["doutorado"]["h40"]),
+        "mestrado_de": perda_total(atual["mestrado"]["de"]),
     }
     for chave, publicado in TOTAIS_PUBLICADOS.items():
         obtido = calculado[chave]
@@ -196,17 +196,13 @@ def conferir(atual):
             ok = False
         print(f"  {chave:<15} publicado R$ {publicado:>12,.2f} | calculado R$ {obtido:>12,.2f}  [{status}]")
 
-    mestrado = perda_total(atual["mestrado"]["de"])
-    print(f"  mestrado_de     material (até C4) R$ {TOTAL_MESTRADO_MATERIAL:>12,.2f} | "
-          f"até C1 R$ {mestrado:>12,.2f}")
-
     for tit, regs in atual.items():
         for reg, valores in regs.items():
             assert all(valores[i] <= valores[i + 1] for i in range(len(valores) - 1)), \
                 f"tabela não monotônica: {tit}/{reg}"
     assert len(atual["doutorado"]["de"]) == 13, "doutorado deve ir até Titular"
-    assert len(atual["mestrado"]["de"]) == INDICE_C1 + 1, "mestrado deve parar no C1"
-    assert len(atual["especializacao"]["de"]) == INDICE_C1 + 1, "RSC I deve parar no C1"
+    assert len(atual["mestrado"]["de"]) == INDICE_C4 + 1, "mestrado deve parar no C4"
+    assert len(atual["especializacao"]["de"]) == INDICE_C4 + 1, "RSC I deve parar no C4"
     print("Sanidade: tabelas monotônicas, topos corretos.")
     return ok
 

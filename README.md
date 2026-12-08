@@ -53,13 +53,12 @@ totais publicados são reproduzidos exatamente:
 
 | Cenário | Total |
 | --- | ---: |
-| Doutorado · DE, até o Titular | R$ 156.634,93 (igual ao material) |
-| Doutorado · 40h, até o Titular | R$ 94.982,80 (igual ao material) |
-| Mestrado · DE, até o C1 | R$ 56.701,60 |
+| Doutorado · DE, até o Titular | R$ 156.634,93 |
+| Doutorado · 40h, até o Titular | R$ 94.982,80 |
+| Mestrado · DE, até o C4 | R$ 87.016,27 |
 
-O material impresso calcula o mestrado até o C4 (R$ 87.016,27). Como todas as
-titulações chegam ao C1 e só o doutorado passa disso, o valor de mestrado cai —
-ver `/metodologia/`.
+Todas as titulações chegam ao C4; só o doutorado passa disso, e o RSC III não
+concede o Titular por si.
 
 ```bash
 python3 scripts/gerar-tabela.py   # reescreve data/salarios.yaml e valida
