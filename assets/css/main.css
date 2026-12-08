@@ -69,9 +69,9 @@ mark {
 
 /* --------------------------------------------------------------- tipografia */
 .eyebrow {
-  font-size: .95rem;
+  font-size: 1.12rem;
   font-weight: 700;
-  letter-spacing: .13em;
+  letter-spacing: .12em;
   text-transform: uppercase;
   color: var(--vermelho);
   margin: 0 0 1.1rem;
@@ -79,8 +79,8 @@ mark {
 .eyebrow--ouro { color: var(--ouro); }
 
 .h2 {
-  font-size: clamp(1.95rem, 4.4vw, 3.3rem);
-  line-height: 1.02;
+  font-size: clamp(2.15rem, 5vw, 3.8rem);
+  line-height: 1;
   margin: 0 0 1rem;
   max-width: 22ch;
 }
@@ -184,8 +184,8 @@ mark {
 }
 .hero__int { max-width: 1000px; }
 .hero__titulo {
-  font-size: clamp(3rem, 8.8vw, 6.5rem);
-  line-height: .94;
+  font-size: clamp(2.7rem, 7.4vw, 5.1rem);
+  line-height: .96;
   letter-spacing: -.035em;
   margin: 0 0 1.2rem;
   font-weight: 800;
@@ -395,7 +395,7 @@ form > fieldset.campo:not(:first-child) { margin-top: 1.4rem; }
   display: block;
   font-size: .72rem;
   font-weight: 700;
-  letter-spacing: .13em;
+  letter-spacing: .12em;
   text-transform: uppercase;
   color: var(--texto-suave);
   margin: 0 0 .6rem;
@@ -879,9 +879,9 @@ input[type="date"]:focus { outline: 2px solid var(--vermelho); outline-offset: 1
 /* --------------------------------------------------------------------- chapa */
 .segmento { margin-top: 2.5rem; border-top: 2px solid var(--carvao); padding-top: 1.1rem; }
 .segmento__cabeca { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; margin-bottom: .8rem; }
-.segmento__titulo { font-size: 1.45rem; margin: 0; letter-spacing: -.02em; }
+.segmento__titulo { font-size: 1.7rem; margin: 0; letter-spacing: -.02em; }
 .segmento__resumo {
-  font-size: .7rem;
+  font-size: .78rem;
   font-weight: 700;
   letter-spacing: .12em;
   text-transform: uppercase;
@@ -897,28 +897,29 @@ input[type="date"]:focus { outline: 2px solid var(--vermelho); outline-offset: 1
 }
 .pessoa {
   display: grid;
-  grid-template-columns: 56px 1fr;
+  grid-template-columns: 64px 1fr;
   align-items: center;
-  gap: .85rem;
-  padding: .6rem 0;
+  gap: .95rem;
+  padding: .7rem 0;
   border-bottom: 1px solid var(--borda);
 }
 .pessoa__foto {
-  width: 56px;
-  height: 56px;
+  width: 64px;
+  height: 64px;
   object-fit: cover;
   border-radius: 50%;
   border: 2px solid var(--vermelho);
   background: var(--areia);
 }
 .pessoa__info { display: block; min-width: 0; }
-.pessoa__nome { display: block; font-size: .95rem; font-weight: 600; line-height: 1.3; }
+.pessoa__nome { display: block; font-size: 1.08rem; font-weight: 600; line-height: 1.28; }
 .pessoa__campus {
   display: block;
-  font-size: .74rem;
-  letter-spacing: .06em;
+  margin-top: .1rem;
+  font-size: .86rem;
+  letter-spacing: .05em;
   text-transform: uppercase;
-  color: var(--texto-fraco);
+  color: var(--texto-suave);
 }
 
 .pautas { margin-top: 3rem; padding: clamp(1.3rem, 3vw, 2rem); background: var(--areia); }
