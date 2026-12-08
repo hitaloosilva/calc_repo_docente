@@ -4,6 +4,7 @@
   {{ partial "head.html" . }}
 </head>
 <body data-metodologia="{{ (site.GetPage "/metodologia").RelPermalink }}">
+  <a class="pular" href="#conteudo">Pular para o conteúdo</a>
   {{ partial "header.html" . }}
   <main id="conteudo">
     {{ block "main" . }}{{ end }}
@@ -15,5 +16,7 @@
   </script>
   {{ $js := resources.Get "js/calculadora.js" | minify | fingerprint "sha256" }}
   <script src="{{ $js.RelPermalink }}" integrity="{{ $js.Data.Integrity }}" defer></script>
+  {{ $a11y := resources.Get "js/acessibilidade.js" | minify | fingerprint "sha256" }}
+  <script src="{{ $a11y.RelPermalink }}" integrity="{{ $a11y.Data.Integrity }}" defer></script>
 </body>
 </html>

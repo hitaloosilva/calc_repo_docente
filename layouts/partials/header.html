@@ -10,6 +10,7 @@
       <a href="{{ .Site.Home.RelPermalink }}#chapa">Chapa</a>
       <a href="{{ $met := (site.GetPage "/metodologia").RelPermalink }}{{ $met }}">Metodologia</a>
       <a class="btn btn--sm btn--gold" href="{{ .Site.Params.votacaoURL }}" target="_blank" rel="noopener">Vote 14 e 15/12</a>
+      {{ partial "acessibilidade.html" . }}
     </nav>
   </div>
 </header>
