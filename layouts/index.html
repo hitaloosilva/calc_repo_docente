@@ -320,7 +320,9 @@
         <ul class="pessoas">
           {{ range $i, $p := .itens }}
             <li class="pessoa">
-              <span class="pessoa__num">{{ add $i 1 }}</span>
+              {{ with $p.foto }}
+                <img class="pessoa__foto" src="{{ (printf "img/pessoas/%s" .) | relURL }}" alt="{{ $p.nome }}" width="320" height="320" loading="lazy">
+              {{ end }}
               <span class="pessoa__info">
                 <span class="pessoa__nome">{{ $p.nome }}</span>
                 <span class="pessoa__campus">{{ $p.campus }}</span>
