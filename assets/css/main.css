@@ -409,9 +409,39 @@ form > fieldset.campo:not(:first-child) { margin-top: 1.4rem; }
 .opcoes { display: grid; grid-template-columns: 1fr 1fr; gap: .45rem; }
 .opcao { position: relative; display: block; cursor: pointer; }
 .opcao input { position: absolute; opacity: 0; width: 1px; height: 1px; }
-.opcao--linha span { text-align: left; padding: .6rem .7rem; }
-.opcao--linha input { position: absolute; opacity: 0; }
 .opcao--linha { grid-column: 1 / -1; }
+.opcao--linha input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+}
+.opcao--linha span {
+  display: flex;
+  align-items: center;
+  gap: .55rem;
+  text-align: left;
+  padding: .7rem .8rem;
+  background: var(--branco);
+  border: 1px solid var(--borda-forte);
+  color: var(--texto);
+}
+.opcao--linha span::before {
+  content: "";
+  flex: 0 0 auto;
+  width: 16px;
+  height: 16px;
+  border: 1px solid var(--borda-forte);
+  background: var(--branco);
+  border-radius: 2px;
+}
+.opcao.opcao--linha input:checked + span { background: var(--branco); border-color: var(--vermelho); color: var(--texto); }
+.opcao.opcao--linha input:checked + span::before {
+  background: var(--vermelho);
+  border-color: var(--vermelho);
+  box-shadow: inset 0 0 0 3px var(--branco);
+}
+.opcao--linha input:focus-visible + span { outline: 2px solid var(--carvao); outline-offset: 2px; }
 .campo--titular[hidden] { display: none; }
 
 .opcao small {
