@@ -128,12 +128,15 @@
      A regra vale pela data de INÍCIO do interstício: quem começou antes da
      virada completa em 18 meses, mesmo que a progressão ocorra depois dela. */
   var INT_CFG = D.intersticio || {};
-  var MUDANCA_INTERSTICIO = INT_CFG.mudanca ? new Date(INT_CFG.mudanca + 'T00:00:00') : new Date(2012, 11, 1);
+  /* limite inclusivo: interstício iniciado ATÉ essa data completa em 18 meses */
+  var INT_ATE = INT_CFG.ate
+    ? new Date(INT_CFG.ate + 'T23:59:59')
+    : new Date(2012, 11, 31, 23, 59, 59);
   var MESES_ANTIGOS = Number(INT_CFG.meses_antigos || 18);
   var MESES_NOVOS = Number(INT_CFG.meses_novos || 24);
 
   function intersticioDe(data) {
-    return data < MUDANCA_INTERSTICIO ? MESES_ANTIGOS : MESES_NOVOS;
+    return data <= INT_ATE ? MESES_ANTIGOS : MESES_NOVOS;
   }
 
   function montarEventos(aceleracao, top, porTit) {

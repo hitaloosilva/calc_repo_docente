@@ -63,22 +63,22 @@ Cada mês em que as duas trajetórias apontam níveis diferentes gera uma difere
 
 ### Interstício: 18 ou 24 meses
 
-Até dezembro de 2012 o interstício era de **18 meses**. A Lei 12.772/2012 passou para **24 meses**, e quem já estava em curso completou em 18.
+Até **31 de dezembro de 2012** o interstício era de **18 meses**. A Lei 12.772/2012 passou para **24 meses** a partir de 2013, e quem já estava em curso completou em 18.
 
 A regra é aplicada pela **data de início** de cada interstício, não pela data da progressão:
 
-- interstício iniciado **antes** de dezembro/2012 → 18 meses, mesmo que a progressão caia depois da virada. Quem tinha 11 meses em novembro de 2012 começou o interstício em dezembro de 2011 e progrediu em **junho de 2013**;
-- interstício iniciado **a partir** de dezembro/2012 → 24 meses.
+- interstício iniciado **até 31/12/2012** → 18 meses, mesmo que a progressão caia depois da virada. Quem tinha 11 meses em novembro de 2012 começou o interstício em dezembro de 2011 e progrediu em **junho de 2013**;
+- interstício iniciado **a partir de 01/01/2013** → 24 meses.
 
 Por isso o tempo zerado pode ser **9 ou 12 meses**: é metade do interstício em vigor.
 
-A data da virada e os dois prazos ficam em `data/salarios.yaml`, no bloco `intersticio`, e são aplicados pela calculadora.
+A data-limite e os dois prazos ficam em `data/salarios.yaml`, no bloco `intersticio`, e são aplicados pela calculadora.
 
 > **Por que as datas importam:** o total da carreira é o mesmo em qualquer data (a perda é sempre um interstício por degrau), mas **quanto já foi perdido até hoje** muda muito conforme as datas reais. Progressões que "comem mosca" e são solicitadas com atraso deslocam a perda para frente e alteram o valor já acumulado, a correção pela inflação e os valores nominais.
 
 ## As premissas da conta
 
-1. **Progressão no interstício legal:** 24 meses, ou 18 para o interstício que já estava em curso em dezembro de 2012 (ver acima).
+1. **Progressão no interstício legal:** 24 meses, ou 18 para o interstício iniciado até 31/12/2012 (ver acima).
 2. **Fator anual de 13⅓.** A perda mensal é convertida em anual como *12 salários + 13º + 1/3 de férias* (12 + 1 + ⅓ = 13⅓).
 3. **Metade do interstício zerada.** O tempo já cumprido que o IFPE desconsiderou é metade do interstício: 12 meses no regime de 24, 9 meses no de 18.
 4. **Trajetória regular.** Assume-se que as progressões aconteceram (e acontecerão) nos prazos, sem interrupções, afastamentos ou mudanças de regime.

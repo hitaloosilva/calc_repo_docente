@@ -53,10 +53,11 @@ VB_40H_FATOR = 0.70
 
 VIGENCIA_ATUAL = {"vigencia": "2026-04", "rotulo": "abril/2026", "lei": "Lei 15.141/2025"}
 
-# Interstício da progressão: 18 meses até a virada; 24 meses depois dela.
-# A regra é aplicada pela data de INÍCIO do interstício — quem já estava em
-# curso completa em 18 meses mesmo que a progressão caia depois da virada.
-INTERSTICIO = {"mudanca": "2012-12-01", "meses_antigos": 18, "meses_novos": 24}
+# Interstício da progressão: 18 meses para o interstício iniciado até 31/12/2012;
+# 24 meses para os iniciados a partir de 01/01/2013. A regra é aplicada pela data
+# de INÍCIO do interstício — quem já estava em curso completa em 18 meses mesmo
+# que a progressão caia depois da virada.
+INTERSTICIO = {"ate": "2012-12-31", "meses_antigos": 18, "meses_novos": 24}
 
 # Valores mensais exatos da tabela de abril/2026 para o trecho B1..Titular
 # (doutorado e mestrado). São os que reproduzem os totais do material sem
@@ -150,7 +151,7 @@ def gerar():
     p.append(f"fator_anual: {FATOR_ANUAL:.10f}   # 13 1/3: 12 salários + 13º + 1/3 de férias\n")
     p.append(f"meses_por_degrau: {MESES_DEGRAU}         # 24 meses (18 antes de dez/2012)\n")
     p.append(f"meses_de_atraso: {MESES_ATRASO}          # tempo já cumprido que foi zerado\n")
-    p.append(f'intersticio: {{ mudanca: "{INTERSTICIO["mudanca"]}", '
+    p.append(f'intersticio: {{ ate: "{INTERSTICIO["ate"]}", '
              f'meses_antigos: {INTERSTICIO["meses_antigos"]}, '
              f'meses_novos: {INTERSTICIO["meses_novos"]} }}\n')
     p.append(f"indice_b1: {INDICE_B1}                # posição do B1 na lista de níveis\n\n")
