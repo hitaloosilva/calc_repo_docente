@@ -79,6 +79,27 @@ VIGENCIAS_ANTERIORES = []
 
 VIGENCIA_ATUAL = {"vigencia": "2026-04", "rotulo": "abril/2026", "lei": "Lei 15.141/2025"}
 
+# Vencimento básico (VB) do docente em DE, por vigência, na ordem
+# B1, B2, B3, B4, C1, C2, C3, C4, Titular  (B = classe DIII, C = classe DIV).
+# Fontes: tabelas do SINASEFE (PL 4251/2015, vigências 2015 a 08/2019;
+# análise da greve de 2024, malhas de jan/2025 e abr/2026).
+# Extração: scripts/extrair-tabelas-sinasefe.py + leitura das tabelas em imagem.
+VB_DE = {
+    "2015-05": [4954.56, 5004.11, 5054.15, 5104.69, 6222.60, 6232.15, 6342.60, 6454.52, 6684.00],
+    "2016-08": [5227.06, 5279.34, 5332.13, 5385.45, 6564.84, 6574.92, 6691.44, 6809.52, 7051.62],
+    "2017-01": [5488.41, 5543.30, 5598.73, 5654.72, 6893.09, 6903.66, 7026.02, 7149.99, 7404.20],
+    "2017-08": [5488.42, 5598.19, 5711.25, 5827.73, 7167.78, 7277.73, 7466.31, 7660.25, 8119.08],
+    "2018-08": [5488.42, 5653.08, 5823.77, 6000.73, 7442.47, 7651.79, 7906.60, 8170.51, 8833.96],
+    "2019-08": [5488.43, 5707.96, 5936.28, 6173.73, 7717.17, 8025.86, 8346.89, 8680.76, 9548.84],
+    "2025-01": [6520.80, 6814.24, 7120.88, 7441.32, 9190.02, 9603.58, 10035.74, 10487.35, 11536.08],
+    "2026-04": [6781.01, 7120.05, 7476.07, 7849.87, 9616.09, 10096.90, 10601.75, 11131.83, 12245.01],
+}
+
+# RT sobre o VB (proporções oficiais das tabelas)
+RT_DE = {"graduacao": 0.00, "especializacao": 0.20, "mestrado": 0.50, "doutorado": 1.15}
+RT_40H = {"graduacao": 0.00, "especializacao": 0.15, "mestrado": 0.375, "doutorado": 0.8625}
+VB_40H_FATOR = 0.70
+
 ROTULOS = {
     "doutorado": "Doutorado",
     "mestrado": "Mestrado",
@@ -101,24 +122,34 @@ def lista(valores):
     return ", ".join(f"{v:.2f}" for v in valores)
 
 
-def montar_historico():
-    """Vigências anteriores (na ordem dada) + a tabela atual no fim."""
-    historico = []
+def tabela_de_vb(vbs, regime):
+    """Converte VB por nível em valores mensais por titulação e regime."""
+    rt = RT_DE if regime == "de" else RT_40H
+    fator = 1.0 if regime == "de" else VB_40H_FATOR
+    out = {}
+    for tit in ROTULOS:
+        n = len(MATRIZ[(tit, regime)])
+        out[tit] = {reg: [round(vbs[i] * fator * (1 + rt[tit]), 2) for i in range(n)]
+                    for reg in ("de", "h40")}
+    return out
 
-    for item in VIGENCIAS_ANTERIORES:
-        if "valores" in item:
-            valores = item["valores"]
-        else:
-            fator = item.get("fator", 1.0)
-            valores = {
-                tit: {reg: escalar(MATRIZ[(tit, reg)], fator, len(MATRIZ[(tit, reg)]))
-                      for reg in ("de", "h40")}
-                for tit in ROTULOS
-            }
+
+def montar_historico():
+    """Vigências anteriores (derivadas do VB oficial) + a tabela atual exata."""
+    historico = []
+    for vigencia in sorted(VB_DE):
+        if vigencia == VIGENCIA_ATUAL["vigencia"]:
+            continue
+        vbs = VB_DE[vigencia]
+        valores = {}
+        for tit in ROTULOS:
+            valores[tit] = {}
+            for regime in ("de", "h40"):
+                valores[tit][regime] = tabela_de_vb(vbs, regime)[tit][regime]
         historico.append({
-            "vigencia": item["vigencia"],
-            "rotulo": item.get("rotulo", item["vigencia"]),
-            "lei": item.get("lei", ""),
+            "vigencia": vigencia,
+            "rotulo": rotulo_vigencia(vigencia),
+            "lei": "PL 4251/2015" if vigencia < "2020" else "Acordo de greve 2024",
             "valores": valores,
         })
 
@@ -129,6 +160,15 @@ def montar_historico():
         "valores": {tit: {reg: MATRIZ[(tit, reg)] for reg in ("de", "h40")} for tit in ROTULOS},
     })
     return sorted(historico, key=lambda h: h["vigencia"])
+
+
+MESES = {1: "janeiro", 2: "fevereiro", 3: "março", 4: "abril", 5: "maio", 6: "junho",
+         7: "julho", 8: "agosto", 9: "setembro", 10: "outubro", 11: "novembro", 12: "dezembro"}
+
+
+def rotulo_vigencia(v):
+    ano, mes = v.split("-")
+    return f"{MESES[int(mes)]}/{ano}"
 
 
 def gerar():

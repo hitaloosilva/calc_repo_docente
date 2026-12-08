@@ -53,17 +53,33 @@ Os valores de **especialização** e **graduação** não aparecem no material d
 
 ## Tabelas ao longo do tempo (vigências)
 
-A perda do reposicionamento se espalha por mais de uma década de carreira, e as tabelas salariais mudam a cada reajuste. Somar tudo pela tabela de abril/2026 — como esta versão faz — produz o total **em valores de abril/2026**: é uma conta coerente (tudo na mesma moeda), mas não é o valor nominal recebido em cada ano.
+A perda se espalha por mais de uma década de carreira, e as tabelas salariais mudam a cada reajuste. Por isso o cálculo aparece em **duas bases**:
 
-A calculadora já está preparada para usar a **tabela vigente em cada mês**. Para ligar isso:
+- **valor em destaque — tabela de abril/2026 em toda a carreira.** É o número do material da campanha (R$ 156.634,93 no caso do doutorado em DE): uma conta coerente, toda na mesma moeda, mas em valores de abril/2026.
+- **valor nominal — tabela vigente em cada mês.** Usa as malhas de 2015 a 2026, então cada mês da carreira é remunerado pela tabela da época. É o que a pessoa efetivamente deixou de receber, ano a ano.
 
-1. em `scripts/gerar-tabela.py`, preencha `VIGENCIAS_ANTERIORES` com as vigências — por percentual de reajuste (`"fator": 0.62`) ou com os valores explícitos de todos os níveis;
-2. rode `python3 scripts/gerar-tabela.py`;
-3. a tabela atual (abril/2026) é anexada automaticamente no fim da linha do tempo.
+### De onde vêm as tabelas
 
-Com mais de uma vigência, cada mês da simulação passa a usar a tabela em vigor naquele mês e o resultado avisa isso explicitamente. A perda acumulada, então, reflete os valores nominais de cada período.
+As malhas oficiais foram extraídas das tabelas publicadas pelo **SINASEFE** (<https://sinasefe.org.br/site/documentos/tabelas-salariais/>):
 
-Enquanto houver só a tabela de abril/2026, o resultado declara que os valores são **constantes** — sem reajustes, portanto em valores dessa data. Nenhuma tabela histórica é estimada: prefiro declarar a base do que preencher anos com percentual inventado.
+| Vigência | Fonte |
+| --- | --- |
+| 2015, 08/2016, 01/2017, 08/2017, 08/2018 e 08/2019 | *Tabela salarial docente EBTT — acordo de greve 2015* (PL 4251/2015) |
+| Janeiro/2025 e abril/2026 | *Análise das alterações na carreira docente com a greve de 2024* (CND/SINASEFE), Tabelas 4 e 7 |
+
+A extração está em `scripts/extrair-tabelas-sinasefe.py` (coordenadas das palavras no PDF) e a série de vencimentos básicos em `scripts/gerar-tabela.py`.
+
+### Estrutura confirmada nas tabelas
+
+As tabelas oficiais confirmaram a estrutura da remuneração: **total = vencimento básico × (1 + RT)**, com RT de 10% (aperfeiçoamento), 20% (especialização), 50% (mestrado) e 115% (doutorado) na dedicação exclusiva. No regime de 40 horas o vencimento básico é 70% do DE e as RTs caem para 7,5%, 15%, 37,5% e 86,25%.
+
+Os valores de abril/2026 conferem com o material da campanha ao centavo (diferenças de arredondamento de até R$ 0,04).
+
+### Limites
+
+- A carreira é modelada a partir do **B1** (classe DIII, nível 1); as classes de entrada D(I e II) não entram na conta.
+- Não há tabela para **2013–2014** nos documentos usados (o acordo de 2012 está digitalizado como imagem); meses anteriores a maio/2015 usam a malha de 2015.
+- Entre agosto/2019 e janeiro/2025 não há malha intermediária nos documentos: esses meses usam a tabela de 08/2019.
 
 ## O que esta calculadora não é
 

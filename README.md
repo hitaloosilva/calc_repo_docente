@@ -59,23 +59,33 @@ python3 scripts/gerar-tabela.py   # reescreve data/salarios.yaml e valida
 
 Especialização e graduação são **estimativas** (marcadas na interface).
 
-### Tabelas por vigência
+### Tabelas ao longo do tempo
 
-O cálculo usa, por padrão, a tabela de abril/2026 em toda a carreira (valores
-constantes dessa data). Para usar a tabela vigente em cada mês, preencha
-`VIGENCIAS_ANTERIORES` em `scripts/gerar-tabela.py` — por reajuste (`"fator"`) ou
-com os valores explícitos — e rode `python3 scripts/gerar-tabela.py`. A tabela
-atual é anexada automaticamente no fim da linha do tempo. Nenhum percentual de
-reajuste é presumido pelo projeto.
+O resultado mostra dois números: o **valor em destaque**, com a tabela de
+abril/2026 aplicada à carreira inteira (é o número do material impresso), e o
+**valor nominal**, com a tabela vigente em cada mês.
 
-### Tabelas por vigência
+As malhas oficiais vêm das tabelas do SINASEFE
+(<https://sinasefe.org.br/site/documentos/tabelas-salariais/>): PL 4251/2015
+(2015 a 08/2019) e a análise da greve de 2024 (jan/2025 e abr/2026). O
+vencimento básico de cada vigência está em `VB_DE` (`scripts/gerar-tabela.py`) e
+a extração dos PDFs em `scripts/extrair-tabelas-sinasefe.py`. Nenhum percentual
+de reajuste é presumido: as vigências ausentes (2013–2014 e 2019–2024) usam a
+tabela anterior mais próxima.
 
-O cálculo usa, por padrão, a tabela de abril/2026 em toda a carreira (valores
-constantes dessa data). Para usar a tabela vigente em cada mês, preencha
-`VIGENCIAS_ANTERIORES` em `scripts/gerar-tabela.py` — por reajuste (`"fator"`) ou
-com os valores explícitos — e rode `python3 scripts/gerar-tabela.py`. A tabela
-atual é anexada automaticamente no fim da linha do tempo. Nenhum percentual de
-reajuste é presumido pelo projeto.
+### Tabelas ao longo do tempo
+
+O resultado mostra dois números: o **valor em destaque**, com a tabela de
+abril/2026 aplicada à carreira inteira (é o número do material impresso), e o
+**valor nominal**, com a tabela vigente em cada mês.
+
+As malhas oficiais vêm das tabelas do SINASEFE
+(<https://sinasefe.org.br/site/documentos/tabelas-salariais/>): PL 4251/2015
+(2015 a 08/2019) e a análise da greve de 2024 (jan/2025 e abr/2026). O
+vencimento básico de cada vigência está em `VB_DE` (`scripts/gerar-tabela.py`) e
+a extração dos PDFs em `scripts/extrair-tabelas-sinasefe.py`. Nenhum percentual
+de reajuste é presumido: as vigências ausentes (2013–2014 e 2019–2024) usam a
+tabela anterior mais próxima.
 
 ## Portal da Transparência
 

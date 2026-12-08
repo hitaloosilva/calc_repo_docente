@@ -44,6 +44,9 @@
     .filter(function (h) { return h && h.vigencia && h.valores; })
     .sort(function (a, b) { return a.vigencia < b.vigencia ? -1 : (a.vigencia > b.vigencia ? 1 : 0); });
 
+  /* quando true, usa a tabela atual em todos os meses (valores constantes) */
+  var MODO_CONSTANTE = false;
+
   function chaveMes(d) {
     var m = d.getMonth() + 1;
     return d.getFullYear() + '-' + (m < 10 ? '0' : '') + m;
@@ -70,7 +73,7 @@
 
   function valoresNaData(tit, reg, chave) {
     var atual = serie(tit, reg).valores;
-    if (!HISTORICO.length) return atual;
+    if (!HISTORICO.length || MODO_CONSTANTE) return atual;
     var escolhida = null;
     for (var i = 0; i < HISTORICO.length; i++) {
       if (HISTORICO[i].vigencia <= chave) escolhida = HISTORICO[i];
@@ -88,7 +91,8 @@
 
   /* Simula mês a mês: no IFPE o docente fica ATRASO meses atrás da trajetória
      em que o tempo já cumprido teria sido contado. */
-  function simular(perfil) {
+  function simular(perfil, constante) {
+    MODO_CONSTANTE = !!constante;
     var s = serie(perfil.titulacao, perfil.regime);
     var top = s.valores.length - 1;
     var maxM = MESES * top + ATRASO;
@@ -250,7 +254,9 @@
 
   function render() {
     var perfil = perfilAtual();
-    var s = simular(perfil);
+    var sNominal = simular(perfil, false);   // tabela vigente em cada mês
+    var s = simular(perfil, true);           // valores constantes de abril/2026
+    s.nominal = sNominal;
 
     /* tempo real desde a aceleração (não o recalibrado pelo nível informado) */
     var anosReais = Math.floor(perfil.meses / 12);
@@ -267,6 +273,10 @@
         '<p class="resultado__rotulo">Perda estimada até o topo da carreira</p>' +
         '<p class="resultado__total">' + R(s.total) + '</p>' +
         '<p class="resultado__frase">' + texto(perfil, s) + '</p>' +
+        (Math.abs(sNominal.total - s.total) >= 1
+          ? '<p class="resultado__nominal">Somando com a tabela vigente em cada mês (valores nominais): ' +
+            '<strong>' + R(sNominal.total) + '</strong> — ' + R(sNominal.passado) + ' já perdidos.</p>'
+          : '') +
         '<p class="resultado__selo">' + esc(s.serie.rotulo) + ' · ' +
           (perfil.regime === 'de' ? 'dedicação exclusiva' : '40 horas') +
           ' · aceleração em ' + perfil.ano + ' (' + tempo + ')' +
@@ -304,10 +314,9 @@
       '</div>' +
 
       '<div class="resultado__pe">' +
-        '<p>' + (s.usaHistorico
-          ? 'Cada mês usa a tabela salarial vigente naquele mês; valores brutos, sem descontos legais. '
-          : 'Valores brutos e constantes, tabela de referência de abril/2026 — sem reajustes, portanto em valores dessa data. ') +
-        'A projeção assume que as progressões seguem a cada 24 meses. ' +
+        '<p>O valor em destaque usa a tabela de abril/2026 em toda a carreira (valores dessa data); ' +
+        'a linha em valores nominais usa a tabela vigente em cada mês, com as malhas de 2015 a 2026. ' +
+        'Valores brutos, sem descontos legais; as progressões seguem a cada 24 meses. ' +
         '<a href="' + (document.body.dataset.metodologia || '/metodologia/') + '">Metodologia</a>.</p>' +
         '<a class="btn btn--ouro btn--sm" href="' + link + '" target="_blank" rel="noopener">Compartilhar no WhatsApp</a>' +
       '</div>';
