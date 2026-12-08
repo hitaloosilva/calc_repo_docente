@@ -398,8 +398,8 @@ form > fieldset.campo:not(:first-child) { margin-top: 1.4rem; }
   margin: 0 0 .6rem;
   padding: 0;
 }
-.campo fieldset.campo, .campo + .campo { }
-fieldset.campo .campo__rotulo { margin-top: .2rem; }
+.modo fieldset.campo { margin-top: 1.5rem; }
+.modo > fieldset.campo:first-child { margin-top: 0; }
 .campo__opc {
   text-transform: none;
   letter-spacing: 0;
