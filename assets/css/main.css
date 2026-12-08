@@ -69,9 +69,9 @@ mark {
 
 /* --------------------------------------------------------------- tipografia */
 .eyebrow {
-  font-size: .74rem;
+  font-size: .95rem;
   font-weight: 700;
-  letter-spacing: .16em;
+  letter-spacing: .13em;
   text-transform: uppercase;
   color: var(--vermelho);
   margin: 0 0 1.1rem;
@@ -79,7 +79,7 @@ mark {
 .eyebrow--ouro { color: var(--ouro); }
 
 .h2 {
-  font-size: clamp(1.85rem, 4.1vw, 3.05rem);
+  font-size: clamp(1.95rem, 4.4vw, 3.3rem);
   line-height: 1.02;
   margin: 0 0 1rem;
   max-width: 22ch;
@@ -184,8 +184,8 @@ mark {
 }
 .hero__int { max-width: 1000px; }
 .hero__titulo {
-  font-size: clamp(2.7rem, 7.4vw, 5.1rem);
-  line-height: .96;
+  font-size: clamp(3rem, 8.8vw, 6.5rem);
+  line-height: .94;
   letter-spacing: -.035em;
   margin: 0 0 1.2rem;
   font-weight: 800;
@@ -226,7 +226,9 @@ mark {
 }
 
 /* ------------------------------------------------------------------- seções */
-.sec { padding: clamp(56px, 8vw, 104px) 0; }
+.sec { padding: clamp(40px, 5vw, 72px) 0; }
+/* emenda entre seções: evita o vão duplo de padding */
+.sec + .sec { padding-top: clamp(20px, 2.6vw, 40px); }
 .sec--areia { background: var(--areia); }
 .sec--calc { background: var(--carvao); color: #fff; }
 .sec--calc .h2 { color: #fff; }
