@@ -134,17 +134,52 @@
   }
 
   /* ------------------------------------------------------------- simulação */
+  /* ordem das titulações; cada uma tem um topo de carreira */
+  var ORDEM_TIT = ['graduacao', 'especializacao', 'mestrado', 'doutorado'];
+  var NIVEIS_CANON = null;
+
+  function niveisCanon() {
+    if (!NIVEIS_CANON) NIVEIS_CANON = D.niveis.doutorado;
+    return NIVEIS_CANON;
+  }
+
+  function topoDe(tit) {
+    return D.niveis[tit].length - 1;
+  }
+
+  /* titulação em vigor numa data. Regra: título SEM data é considerado
+     adquirido desde o início; título COM data vale a partir dela. Nunca passa
+     da titulação final declarada. */
+  function titulacaoEm(cfg, data) {
+    var ordem = ORDEM_TIT;
+    var idxFinal = ordem.indexOf(cfg.titulacao);
+    var datas = cfg.datasTitulo || {};
+    var t = 'graduacao';
+    for (var i = 1; i <= idxFinal; i++) {
+      var nome = ordem[i];
+      var d = datas[nome];
+      if (!d || data >= d) t = nome;
+    }
+    return t;
+  }
+
+  /* valor mensal do nível `k` (índice canônico) na titulação em vigor */
+  function valorDoNivel(cfg, tit, k, chave, constante) {
+    var v = valoresNaData(tit, cfg.regime, chave, constante);
+    var idx = Math.min(k, v.length - 1);
+    return v[idx];
+  }
+
   function simular(cfg) {
-    var s = serie(cfg.titulacao, cfg.regime);
-    var top = s.valores.length - 1;
-    var base = Math.min(cfg.inicioNivel || 0, top);
+    var niveis = niveisCanon();
+    var topFinal = topoDe(cfg.titulacao);
+    var base = Math.min(cfg.inicioNivel || 0, topFinal);
     var inicio = cfg.aceleracao;
-    var eventos = cfg.eventos.slice(0, top - base);
+    var eventos = cfg.eventos.slice(0, topFinal - base);
     var constante = !!cfg.constante;
 
     var intersticioInicial = intersticioDe(inicio);
     var atraso = Math.round(intersticioInicial / 2);   // metade do interstício zerada
-
     var eventosCorrigidos = eventos.map(function (d) { return somarMeses(d, -atraso); });
 
     var fimReal = eventos.length ? eventos[eventos.length - 1] : inicio;
@@ -155,30 +190,29 @@
     hoje.setDate(1);
 
     var passado = 0, futuro = 0, passadoCorrigido = 0;
-    var somaPor = [], mesesPor = [];
-    for (var i = 0; i < top; i++) { somaPor.push(0); mesesPor.push(0); }
+    var somaPor = {}, mesesPor = {};
 
     var nivelDe = function (datas, quando) {
       var n = 0;
       for (var i = 0; i < datas.length; i++) if (datas[i] <= quando) n = i + 1;
-      return Math.min(base + n, top);
+      return Math.min(base + n, topFinal);
     };
 
-    var amostras = [];
     for (var m = 0; m < totalMeses; m++) {
       var data = somarMeses(inicio, m);
       var chave = chaveDe(data);
-      var nivelReal = nivelDe(eventos, data);
-      var nivelIdeal = nivelDe(eventosCorrigidos, data);
-      if (nivelReal === nivelIdeal) {
-        amostras.push(null);
-        continue;
-      }
-      var v = valoresNaData(cfg.titulacao, cfg.regime, chave, constante);
-      var d = v[nivelIdeal] - v[nivelReal];
-      somaPor[nivelReal] += d;
-      mesesPor[nivelReal] += 1;
-      amostras.push({ data: data, nivelReal: nivelReal, nivelIdeal: nivelIdeal, valor: d });
+      var titMes = titulacaoEm(cfg, data);
+      var limite = topoDe(titMes);
+
+      var nivelReal = Math.min(nivelDe(eventos, data), limite);
+      var nivelIdeal = Math.min(nivelDe(eventosCorrigidos, data), limite);
+      if (nivelReal === nivelIdeal) continue;
+
+      var d = valorDoNivel(cfg, titMes, nivelIdeal, chave, constante) -
+              valorDoNivel(cfg, titMes, nivelReal, chave, constante);
+      somaPor[nivelReal] = (somaPor[nivelReal] || 0) + d;
+      mesesPor[nivelReal] = (mesesPor[nivelReal] || 0) + 1;
+
       if (data <= hoje) {
         passado += d;
         passadoCorrigido += d * deflator(chave);
@@ -187,35 +221,38 @@
       }
     }
 
-    var hojeNivelReal = nivelDe(eventos, hoje);
-    var hojeNivelIdeal = nivelDe(eventosCorrigidos, hoje);
-
-    var vHoje = valoresNaData(cfg.titulacao, cfg.regime, chaveDe(hoje), constante);
+    var titHoje = titulacaoEm(cfg, hoje);
+    var limiteHoje = topoDe(titHoje);
+    var hojeReal = Math.min(nivelDe(eventos, hoje), limiteHoje);
+    var hojeIdeal = Math.min(nivelDe(eventosCorrigidos, hoje), limiteHoje);
 
     var linhas = [];
-    for (var k = base; k < top; k++) {
+    for (var k = base; k < topFinal; k++) {
       var ev = eventos[k - base];
       var evCorr = eventosCorrigidos[k - base];
-      var vRef = valoresNaData(cfg.titulacao, cfg.regime, chaveDe(evCorr), constante);
-      var dif = mesesPor[k] ? somaPor[k] / mesesPor[k] : (vRef[k + 1] - vRef[k]);
+      var titTransicao = titulacaoEm(cfg, evCorr || inicio);
+      var chaveTrans = chaveDe(evCorr || inicio);
+      var ifpe = valorDoNivel(cfg, titTransicao, k, chaveTrans, constante);
+      var ref = valorDoNivel(cfg, titTransicao, k + 1, chaveTrans, constante);
+      var dif = mesesPor[k] ? somaPor[k] / mesesPor[k] : (ref - ifpe);
       linhas.push({
-        de: s.niveis[k],
-        para: s.niveis[k + 1],
-        ifpe: vRef[k],
-        ref: vRef[k + 1],
+        de: niveis[k],
+        para: niveis[k + 1],
+        ifpe: ifpe,
+        ref: ref,
         dif: dif,
         ano: dif * F,
-        salto: (s.niveis[k] === 'B4' || s.niveis[k] === 'C4'),
+        salto: (niveis[k] === 'B4' || niveis[k] === 'C4'),
         dataReal: ev ? dataCurta(ev) : '—',
         dataIdeal: evCorr ? dataCurta(evCorr) : '—',
-        status: k < hojeNivelReal ? 'passado' : (k === hojeNivelReal ? 'corrente' : 'futuro')
+        status: k < hojeReal ? 'passado' : (k === hojeReal ? 'corrente' : 'futuro')
       });
     }
 
     var k13 = F / 12;
     return {
-      serie: s,
-      top: top,
+      serie: { niveis: niveis, rotulo: D.titulacoes[cfg.titulacao].rotulo, estimado: !!D.titulacoes[cfg.titulacao].estimado, titulacao: cfg.titulacao },
+      top: topFinal,
       inicioNivel: base,
       meses: totalMeses,
       atraso: atraso,
@@ -224,60 +261,77 @@
       eventosCorrigidos: eventosCorrigidos,
       inicio: inicio,
       fim: fim,
-      nivelAtual: s.niveis[hojeNivelReal],
-      nivelDevido: s.niveis[hojeNivelIdeal],
-      idxAtual: hojeNivelReal,
-      idxDevido: hojeNivelIdeal,
-      salarioAtual: vHoje[hojeNivelReal],
-      salarioDevido: vHoje[hojeNivelIdeal],
-      difAgora: vHoje[hojeNivelIdeal] - vHoje[hojeNivelReal],
+      nivelAtual: niveis[hojeReal],
+      nivelDevido: niveis[hojeIdeal],
+      idxAtual: hojeReal,
+      idxDevido: hojeIdeal,
+      salarioAtual: valorDoNivel(cfg, titHoje, hojeReal, chaveDe(hoje), constante),
+      salarioDevido: valorDoNivel(cfg, titHoje, hojeIdeal, chaveDe(hoje), constante),
+      difAgora: valorDoNivel(cfg, titHoje, hojeIdeal, chaveDe(hoje), constante) -
+                valorDoNivel(cfg, titHoje, hojeReal, chaveDe(hoje), constante),
       passado: passado * k13,
       passadoCorrigido: passadoCorrigido * k13,
       futuro: futuro * k13,
       total: (passado + futuro) * k13,
       linhas: linhas,
-      amostras: amostras,
       usaHistorico: HISTORICO.length > 0,
-      anos: Math.floor(mesesEntre(inicio, hoje) / 12),
-      mesesResto: mesesEntre(inicio, hoje) % 12
+      titulacaoHoje: titHoje
     };
   }
 
   /* --------------------------------------------------------------- leitura */
   function perfilAtual() {
+    var modoEl = form.querySelector('input[name="modo"]:checked');
+    var modo = modoEl ? modoEl.value : 'simples';
     var tit = form.querySelector('input[name="titulacao"]:checked');
     var reg = form.querySelector('input[name="regime"]:checked');
-    var entrada = parseData(form.querySelector('#entrada').value);
-    var aceleracao = parseData(form.querySelector('#aceleracao').value);
+    var titulacao = tit ? tit.value : 'doutorado';
+    var topFinal = topoDe(titulacao);
+
+    var entrada = null, aceleracao = null, inicioNivel = Math.min(4, topFinal), datasTitulo = {};
+
+    if (modo === 'simples') {
+      var anoEl = form.querySelector('#ano');
+      var ano = anoEl ? Number(anoEl.value) : 2019;
+      aceleracao = new Date(ano, 6, 1);
+    } else {
+      entrada = parseData(form.querySelector('#entrada').value);
+      aceleracao = parseData(form.querySelector('#aceleracao').value);
+      var inicioEl = form.querySelector('#nivelInicio');
+      inicioNivel = inicioEl ? Math.min(Number(inicioEl.value) || 0, topFinal) : Math.min(4, topFinal);
+      datasTitulo = {
+        especializacao: parseData((form.querySelector('#data-especializacao') || {}).value),
+        mestrado: parseData((form.querySelector('#data-mestrado') || {}).value),
+        doutorado: parseData((form.querySelector('#data-doutorado') || {}).value)
+      };
+    }
     if (!aceleracao) aceleracao = new Date(2019, 6, 1);
 
-    var niveisTit = D.niveis[tit ? tit.value : 'doutorado'];
-    var top = niveisTit.length - 1;
-    var inicioEl = form.querySelector('#nivelInicio');
-    var inicioNivel = inicioEl ? Math.min(Number(inicioEl.value) || 0, top) : Math.min(4, top);
-    var padrao = montarEventos(aceleracao, top - inicioNivel);
+    var padrao = montarEventos(aceleracao, topFinal - inicioNivel);
     var eventos = padrao.slice();
-    var campos = form.querySelectorAll('.ajuste-data');
     var usados = 0;
-    for (var i = 0; i < eventos.length; i++) {
-      var campo = campos[i];
-      var d = campo ? parseData(campo.value) : null;
-      if (d && Math.abs(d - padrao[i]) > 12 * 3600 * 1000) {
-        eventos[i] = d;
-        usados++;
+
+    if (modo === 'avancado') {
+      var campos = form.querySelectorAll('.ajuste-data');
+      for (var i = 0; i < eventos.length; i++) {
+        var campo = campos[i];
+        var d = campo ? parseData(campo.value) : null;
+        if (d && Math.abs(d - padrao[i]) > 12 * 3600 * 1000) { eventos[i] = d; usados++; }
       }
     }
-    // mantém a ordem cronológica mesmo com ajustes fora de sequência
+
     for (var j = 1; j < eventos.length; j++) {
       if (eventos[j] < eventos[j - 1]) eventos[j] = new Date(eventos[j - 1].getTime());
     }
 
     return {
-      titulacao: tit ? tit.value : 'doutorado',
+      modo: modo,
+      titulacao: titulacao,
       regime: reg ? reg.value : 'de',
       entrada: entrada,
       aceleracao: aceleracao,
       inicioNivel: inicioNivel,
+      datasTitulo: datasTitulo,
       eventos: eventos,
       usouAjuste: usados > 0
     };
@@ -364,18 +418,28 @@
   /* ---------------------------------------------------------------- render */
   function render() {
     var perfil = perfilAtual();
-    var sNominal = simular({ titulacao: perfil.titulacao, regime: perfil.regime, inicioNivel: perfil.inicioNivel, aceleracao: perfil.aceleracao, eventos: perfil.eventos, constante: false });
-    var s = simular({ titulacao: perfil.titulacao, regime: perfil.regime, inicioNivel: perfil.inicioNivel, aceleracao: perfil.aceleracao, eventos: perfil.eventos, constante: true });
+    var baseCfg = {
+      titulacao: perfil.titulacao,
+      regime: perfil.regime,
+      inicioNivel: perfil.inicioNivel,
+      aceleracao: perfil.aceleracao,
+      datasTitulo: perfil.datasTitulo,
+      eventos: perfil.eventos
+    };
+    var sNominal = simular(Object.assign({}, baseCfg, { constante: false }));
+    var s = simular(Object.assign({}, baseCfg, { constante: true }));
 
     var resumo = 'Calculei minha perda com o reposicionamento docente: ' + R(s.total) + ' até o fim da carreira.';
     var link = 'https://wa.me/?text=' + encodeURIComponent(resumo + ' Faça a sua conta: ' + location.href.split('#')[0] + '#calculadora');
 
-    var entradas = '';
-    if (perfil.entrada) {
-      entradas = 'Entrada em ' + dataCurta(perfil.entrada) + ' · aceleração em ' + dataCurta(perfil.aceleracao);
-    } else {
-      entradas = 'Aceleração em ' + dataCurta(perfil.aceleracao);
-    }
+    var entradas = perfil.entrada
+      ? 'Entrada em ' + dataCurta(perfil.entrada) + ' · aceleração em ' + dataCurta(perfil.aceleracao)
+      : 'Aceleração em ' + perfil.aceleracao.getFullYear() + ' (modo simples)';
+
+    var titulos = [];
+    if (perfil.datasTitulo.especializacao) titulos.push('RSC I em ' + mesAno(perfil.datasTitulo.especializacao));
+    if (perfil.datasTitulo.mestrado) titulos.push('RSC II em ' + mesAno(perfil.datasTitulo.mestrado));
+    if (perfil.datasTitulo.doutorado) titulos.push('RSC III em ' + mesAno(perfil.datasTitulo.doutorado));
 
     saida.innerHTML = '' +
       '<div class="resultado__cabeca">' +
@@ -396,6 +460,7 @@
         '<p class="resultado__selo">' + esc(s.serie.rotulo) + ' · ' +
           (perfil.regime === 'de' ? 'dedicação exclusiva' : '40 horas') + ' · ' + entradas +
           (perfil.usouAjuste ? ' · datas de progressão ajustadas' : '') +
+          (titulos.length ? ' · ' + titulos.join(' · ') : '') +
           (s.serie.estimado ? ' · <span class="tag-estimativa">valores estimados</span>' : '') +
         '</p>' +
       '</div>' +
@@ -440,7 +505,8 @@
   var listaAjustes = document.getElementById('ajustes-lista');
 
   function desenharAjustes() {
-    if (!listaAjustes) return;
+    var modoEl = form.querySelector('input[name="modo"]:checked');
+    if (!listaAjustes || (modoEl && modoEl.value !== 'avancado')) { if (listaAjustes) listaAjustes.innerHTML = ''; return; }
     var tit = form.querySelector('input[name="titulacao"]:checked');
     var s = serie(tit ? tit.value : 'doutorado', 'de');
     var aceleracao = parseData(form.querySelector('#aceleracao').value) || new Date(2019, 6, 1);
@@ -459,13 +525,24 @@
     listaAjustes.innerHTML = html;
   }
 
+  function aplicarModo() {
+    var modoEl = form.querySelector('input[name="modo"]:checked');
+    var modo = modoEl ? modoEl.value : 'simples';
+    var simples = document.getElementById('modo-simples');
+    var avancado = document.getElementById('modo-avancado');
+    if (simples) simples.hidden = modo !== 'simples';
+    if (avancado) avancado.hidden = modo !== 'avancado';
+  }
+
   form.addEventListener('change', function (e) {
+    if (e.target && e.target.name === 'modo') aplicarModo();
     if (e.target && (e.target.id === 'aceleracao' || e.target.name === 'titulacao' ||
         e.target.id === 'nivelInicio')) desenharAjustes();
     render();
   });
   form.addEventListener('submit', function (e) { e.preventDefault(); render(); });
 
+  aplicarModo();
   desenharAjustes();
   render();
 })();

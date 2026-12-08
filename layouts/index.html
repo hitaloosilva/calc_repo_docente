@@ -96,7 +96,15 @@
     <div class="calc">
       <form class="form" id="form-calc" novalidate>
         <fieldset class="campo">
-          <legend class="campo__rotulo">Sua titulação</legend>
+          <legend class="campo__rotulo">Como você quer calcular</legend>
+          <div class="opcoes">
+            <label class="opcao"><input type="radio" name="modo" value="simples" checked><span>Simples<small>só o ano</small></span></label>
+            <label class="opcao"><input type="radio" name="modo" value="avancado"><span>Avançada<small>datas e títulos</small></span></label>
+          </div>
+        </fieldset>
+
+        <fieldset class="campo">
+          <legend class="campo__rotulo">Sua titulação hoje</legend>
           <div class="opcoes">
             <label class="opcao"><input type="radio" name="titulacao" value="doutorado" checked><span>RSC III ou Doutorado</span></label>
             <label class="opcao"><input type="radio" name="titulacao" value="mestrado"><span>RSC II ou Mestrado</span></label>
@@ -113,35 +121,64 @@
           </div>
         </fieldset>
 
-        <div class="campo campo--data">
-          <label class="campo__rotulo" for="entrada">Entrada em exercício</label>
-          <input type="date" id="entrada" name="entrada" min="1990-01-01" max="2026-12-31" value="2016-03-01">
-        </div>
-
-        <div class="campo campo--data">
-          <label class="campo__rotulo" for="aceleracao">Data da aceleração da promoção</label>
-          <input type="date" id="aceleracao" name="aceleracao" min="1990-01-01" max="2026-12-31" value="2019-07-01">
-          <p class="dica">O dia em que a promoção foi efetivada (não o mês em que você passou a ter o título).</p>
-        </div>
-
-        <div class="campo">
-          <label class="campo__rotulo" for="nivelInicio">Nível em que você ficou após a aceleração</label>
-          <div class="select-wrapper">
-            <select id="nivelInicio" name="nivelInicio">
-              {{ $niveis := slice "101" "102" "201" "202" "B1" "B2" "B3" "B4" "C1" "C2" "C3" "C4" "Titular" }}
-              {{ range $i, $n := $niveis }}
-                <option value="{{ $i }}"{{ if eq $i 4 }} selected{{ end }}>{{ $n }}</option>
-              {{ end }}
-            </select>
+        <div class="modo modo--simples" id="modo-simples">
+          <div class="campo">
+            <label class="campo__rotulo" for="ano">Ano da aceleração da promoção</label>
+            <div class="select-wrapper">
+              <select id="ano" name="ano">
+                {{ range seq 2012 2025 }}
+                  <option value="{{ . }}"{{ if eq . 2019 }} selected{{ end }}>{{ . }}</option>
+                {{ end }}
+              </select>
+            </div>
+            <p class="dica">Conta rápida, com as datas no meio do ano. Para usar as datas exatas, mude para o modo avançado.</p>
           </div>
-          <p class="dica">Quem acelerou com RSC I costuma ter ido do 101 para o 201; quem foi para o B1 mantém o padrão.</p>
         </div>
 
-        <details class="ajustes" id="ajustes">
-          <summary>As progressões seguintes saíram no prazo? Ajustar datas</summary>
-          <p class="dica">Por padrão, cada progressão acontece no interstício legal (24 meses; 18 meses até dezembro de 2012). Se a sua só foi solicitada depois, informe a data real de cada uma.</p>
-          <div class="ajustes__lista" id="ajustes-lista"></div>
-        </details>
+        <div class="modo modo--avancado" id="modo-avancado" hidden>
+          <div class="campo">
+            <label class="campo__rotulo" for="entrada">Entrada em exercício</label>
+            <input type="date" id="entrada" name="entrada" min="1990-01-01" max="2026-12-31" value="2016-03-01">
+          </div>
+
+          <div class="campo">
+            <label class="campo__rotulo" for="aceleracao">Data da aceleração da promoção</label>
+            <input type="date" id="aceleracao" name="aceleracao" min="1990-01-01" max="2026-12-31" value="2019-07-01">
+            <p class="dica">O dia em que a promoção foi efetivada (não o mês em que você passou a ter o título).</p>
+          </div>
+
+          <div class="campo">
+            <label class="campo__rotulo" for="nivelInicio">Nível em que você ficou após a aceleração</label>
+            <div class="select-wrapper">
+              <select id="nivelInicio" name="nivelInicio">
+                {{ $niveis := slice "101" "102" "201" "202" "B1" "B2" "B3" "B4" "C1" "C2" "C3" "C4" "Titular" }}
+                {{ range $i, $n := $niveis }}
+                  <option value="{{ $i }}"{{ if eq $i 4 }} selected{{ end }}>{{ $n }}</option>
+                {{ end }}
+              </select>
+            </div>
+            <p class="dica">Quem acelerou com RSC I costuma ter ido do 101 para o 201; quem foi para o B1 mantém o padrão.</p>
+          </div>
+
+          <fieldset class="campo">
+            <legend class="campo__rotulo">Quando você obteve cada título <span class="campo__opc">opcional</span></legend>
+            <div class="titulos">
+              <label class="titulo"><span>RSC I ou Especialização</span>
+                <input type="date" id="data-especializacao" min="1970-01-01" max="2026-12-31"></label>
+              <label class="titulo"><span>RSC II ou Mestrado</span>
+                <input type="date" id="data-mestrado" min="1970-01-01" max="2026-12-31"></label>
+              <label class="titulo"><span>RSC III ou Doutorado</span>
+                <input type="date" id="data-doutorado" min="1970-01-01" max="2026-12-31"></label>
+            </div>
+            <p class="dica">Sem data, o título é considerado desde a aceleração. Com a data, o cálculo usa a retribuição por titulação de cada período — quem só concluiu o doutorado depois recebia a RT anterior até lá.</p>
+          </fieldset>
+
+          <details class="ajustes" id="ajustes">
+            <summary>As progressões seguintes saíram no prazo? Ajustar datas</summary>
+            <p class="dica">Por padrão, cada progressão acontece no interstício legal (24 meses; 18 meses até dezembro de 2012). Se a sua só foi solicitada depois, informe a data real de cada uma.</p>
+            <div class="ajustes__lista" id="ajustes-lista"></div>
+          </details>
+        </div>
 
         <p class="form__nota">A conta usa as tabelas salariais de 2015 a 2026 e o IPCA do Banco Central. <a href="{{ (site.GetPage "/metodologia").RelPermalink }}">Ver metodologia</a>.</p>
         <p class="form__nota form__nota--escopo"><strong>Escopo:</strong> a simulação vai do nível escolhido até o topo permitido pela titulação — Titular com doutorado, C4 com mestrado, B4 com RSC I ou graduação. Depois de 2025 as classes D I e D II foram aglutinadas, então 201 e 202 passam a ter o mesmo valor.</p>

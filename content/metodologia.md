@@ -11,6 +11,17 @@ Ela projeta a **perda de remuneração** de um docente EBTT que teve a aceleraç
 
 O IFPE **zerou** esse tempo. O IFSP e outros institutos **contaram** esse tempo. O efeito prático: a cada degrau, o docente do IFPE chega **mais tarde** de quem teve o tempo contado — e passa esse intervalo recebendo o salário do nível anterior.
 
+### Dois modos
+
+- **Simples** — titulação, regime e o **ano** da aceleração. Serve para uma conta rápida: as datas caem no meio do ano e as progressões seguem o interstício.
+- **Avançada** — datas exatas de entrada em exercício e da aceleração, nível em que o docente ficou após a promoção, a data real de cada progressão e **quando obteve cada título**.
+
+### Quando o título foi obtido
+
+A retribuição por titulação (RT) só passa a valer a partir do título. Quem concluiu o doutorado em 2023 recebeu a RT de mestrado até lá — e, portanto, perdeu menos nos degraus anteriores. O modo avançado aceita três datas: RSC I (especialização), RSC II (mestrado) e RSC III (doutorado).
+
+Regra adotada: **título sem data é considerado desde o início**; título com data vale daquela data em diante. A titulação nunca ultrapassa a declarada no campo "sua titulação hoje".
+
 ### O modelo trabalha com datas
 
 São três entradas de data:

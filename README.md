@@ -11,6 +11,8 @@ publicável no **GitHub Pages**.
 
 - **Calculadora** que soma a perda mês a mês, degrau por degrau, do início da
   aceleração até o topo da carreira: perda já acumulada, perda futura e total.
+  Em dois modos: **simples** (titulação, regime e ano) e **avançada** (datas de
+  entrada, aceleração, cada progressão e de obtenção de cada título).
 - Seções explicativas (como funciona a carreira, o atalho até 2024, o que cada
   instituto fez, tabela degrau por degrau), os 16 integrantes da chapa e a
   metodologia com fontes.

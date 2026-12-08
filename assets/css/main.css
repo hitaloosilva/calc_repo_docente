@@ -384,6 +384,8 @@ section[id] { scroll-margin-top: 84px; }
 .form__nota a { color: var(--vermelho); }
 
 .campo { border: 0; margin: 0 0 1.4rem; padding: 0; }
+.campo:has(> .campo__rotulo) { margin-bottom: 1.4rem; }
+form > fieldset.campo:not(:first-child) { margin-top: 1.4rem; }
 .campo:last-of-type { margin-bottom: 0; }
 .form fieldset.campo { margin-bottom: 1.4rem; }
 .campo__rotulo {
@@ -396,6 +398,8 @@ section[id] { scroll-margin-top: 84px; }
   margin: 0 0 .6rem;
   padding: 0;
 }
+.campo fieldset.campo, .campo + .campo { }
+fieldset.campo .campo__rotulo { margin-top: .2rem; }
 .campo__opc {
   text-transform: none;
   letter-spacing: 0;
@@ -405,6 +409,24 @@ section[id] { scroll-margin-top: 84px; }
 .opcoes { display: grid; grid-template-columns: 1fr 1fr; gap: .45rem; }
 .opcao { position: relative; display: block; cursor: pointer; }
 .opcao input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.opcao small {
+  display: block;
+  font-size: .64rem;
+  font-weight: 500;
+  letter-spacing: .02em;
+  text-transform: none;
+  opacity: .72;
+  margin-top: .1rem;
+}
+.opcao input:checked + span small { opacity: .85; }
+
+.titulos { display: grid; gap: .5rem; }
+.titulo { display: grid; grid-template-columns: 1fr 132px; align-items: center; gap: .6rem; }
+.titulo span { font-size: .78rem; font-weight: 600; color: var(--texto-suave); line-height: 1.25; }
+.titulo input { padding: .45rem .5rem; font-size: .82rem; }
+
+.modo[hidden] { display: none; }
+
 .opcao span {
   display: block;
   padding: .62rem .5rem;
