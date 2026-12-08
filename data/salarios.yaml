@@ -15,10 +15,10 @@ indice_b1: 4                # posição do B1 na lista de níveis
 niveis_antigos: ["D101", "D102", "D201", "D202", "D301", "D302", "D303", "D304", "D401", "D402", "D403", "D404", "Titular"]
 
 niveis:
-  doutorado: ["101", "102", "201", "202", "B1", "B2", "B3", "B4", "C1", "C2", "C3", "C4", "Titular"]
-  mestrado: ["101", "102", "201", "202", "B1", "B2", "B3", "B4", "C1", "C2", "C3", "C4"]
-  especializacao: ["101", "102", "201", "202", "B1", "B2", "B3", "B4", "C1", "C2", "C3", "C4"]
-  graduacao: ["101", "102", "201", "202", "B1", "B2", "B3", "B4", "C1", "C2", "C3", "C4"]
+  doutorado: ["D101", "D102", "D201", "D202", "B1", "B2", "B3", "B4", "C1", "C2", "C3", "C4", "Titular"]
+  mestrado: ["D101", "D102", "D201", "D202", "B1", "B2", "B3", "B4", "C1", "C2", "C3", "C4"]
+  especializacao: ["D101", "D102", "D201", "D202", "B1", "B2", "B3", "B4", "C1", "C2", "C3", "C4"]
+  graduacao: ["D101", "D102", "D201", "D202", "B1", "B2", "B3", "B4", "C1", "C2", "C3", "C4"]
 
 titulacoes:
   doutorado:

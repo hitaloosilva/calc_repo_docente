@@ -27,7 +27,8 @@ FATOR_ANUAL = 13 + 1 / 3          # 12 salários + 13º + 1/3 de férias
 MESES_DEGRAU = 24                 # progressão a cada 24 meses (18 antes de dez/2012)
 MESES_ATRASO = 12                 # tempo já cumprido que foi zerado
 
-NIVEIS = ["101", "102", "201", "202", "B1", "B2", "B3", "B4", "C1", "C2", "C3", "C4", "Titular"]
+# Classes de entrada já trazem o D (D I e D II); B e C são as classes D III e D IV
+NIVEIS = ["D101", "D102", "D201", "D202", "B1", "B2", "B3", "B4", "C1", "C2", "C3", "C4", "Titular"]
 
 # Mesmos níveis nos códigos antigos da carreira (D I a D IV)
 NIVEIS_ANTIGOS = ["D101", "D102", "D201", "D202", "D301", "D302", "D303", "D304",

@@ -169,13 +169,13 @@
             <label class="campo__rotulo" for="nivelInicio">Nível em que você ficou após a aceleração</label>
             <div class="select-wrapper">
               <select id="nivelInicio" name="nivelInicio">
-                {{ $niveis := slice "101" "102" "201" "202" "B1" "B2" "B3" "B4" "C1" "C2" "C3" "C4" "Titular" }}
+                {{ $niveis := slice "D101" "D102" "D201" "D202" "B1" "B2" "B3" "B4" "C1" "C2" "C3" "C4" "Titular" }}
                 {{ range $i, $n := $niveis }}
                   <option value="{{ $i }}"{{ if eq $i 4 }} selected{{ end }}>{{ $n }}</option>
                 {{ end }}
               </select>
             </div>
-            <p class="dica">Quem acelerou com RSC I costuma ter ido do 101 para o 201; quem foi para o B1 mantém o padrão.</p>
+            <p class="dica">Quem acelerou com RSC I costuma ter ido do D101 para o D201; quem foi para o B1 mantém o padrão.</p>
           </div>
 
           <fieldset class="campo">

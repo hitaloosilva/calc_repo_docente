@@ -574,13 +574,29 @@
     var eventos = montarEventos(aceleracao, top - base);
     var html = '';
     for (var i = 0; i < eventos.length; i++) {
-      var de = s.niveis[base + i];
-      var para = s.niveis[base + i + 1];
+      var de = rotuloNivel(base + i, s.niveis);
+      var para = rotuloNivel(base + i + 1, s.niveis);
       html += '<label class="ajuste"><span>' + esc(de) + ' → ' + esc(para) + '</span>' +
         '<input type="date" class="ajuste-data" data-i="' + i + '" value="' +
         eventos[i].toISOString().slice(0, 10) + '"></label>';
     }
     listaAjustes.innerHTML = html;
+  }
+
+  /* reescreve as opções do select de nível inicial conforme a nomenclatura */
+  function atualizarOpcoesNivel() {
+    var sel = form.querySelector('#nivelInicio');
+    if (!sel) return;
+    var niveis = D.niveis.doutorado;
+    var atual = sel.value;
+    sel.innerHTML = '';
+    for (var i = 0; i < niveis.length; i++) {
+      var opt = document.createElement('option');
+      opt.value = String(i);
+      opt.textContent = rotuloNivel(i, niveis);
+      sel.appendChild(opt);
+    }
+    sel.value = atual && Number(atual) < niveis.length ? atual : '4';
   }
 
   function atualizarTitular() {
@@ -610,11 +626,13 @@
     var btn = e.target.closest('.nomenclatura__btn');
     if (!btn) return;
     NOMENCLATURA = btn.getAttribute('data-nom');
+    atualizarOpcoesNivel();
+    desenharAjustes();
     render();
   });
 
   form.addEventListener('change', function (e) {
-    if (e.target && e.target.name === 'modo') aplicarModo();
+    if (e.target && e.target.name === 'modo') { aplicarModo(); desenharAjustes(); }
     if (e.target && (e.target.name === 'titulacao' || e.target.name === 'titularidade' ||
         e.target.name === 'modo')) atualizarTitular();
     if (e.target && (e.target.id === 'aceleracao' || e.target.name === 'titulacao' ||
@@ -625,6 +643,7 @@
 
   aplicarModo();
   atualizarTitular();
+  atualizarOpcoesNivel();
   desenharAjustes();
   render();
 })();
